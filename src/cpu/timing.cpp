@@ -4,6 +4,7 @@
 #include <iomanip>
 #include <iostream>
 #include <omp.h>
+#include <random>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -11,7 +12,7 @@
 // A's local CPU experiment only. C owns shared inputs and the all-version runner.
 int main(int argc, char** argv) {
     try {
-        if (argc > 4) throw std::invalid_argument("usage: cpu-timing [N] [repeats] [--sweep]");
+        if (argc > 5) throw std::invalid_argument("usage: cpu-timing [N] [repeats] [--sweep] [--input=pattern|random|mixed]");
         auto positive = [](const char* text) {
             std::size_t used;
             const std::string input(text);
@@ -21,21 +22,49 @@ int main(int argc, char** argv) {
         };
         const int n = argc > 1 ? positive(argv[1]) : 128;
         const int repeats = argc > 2 ? positive(argv[2]) : 3;
-        const bool sweep = argc > 3 && std::string(argv[3]) == "--sweep";
-        if (argc > 3 && !sweep) throw std::invalid_argument("last argument must be --sweep");
+        bool sweep = false;
+        std::string input_kind = "random";
+        for (int argument = 3; argument < argc; ++argument) {
+            const std::string option(argv[argument]);
+            if (option == "--sweep") sweep = true;
+            else if (option == "--input=pattern") input_kind = "pattern";
+            else if (option == "--input=random") input_kind = "random";
+            else if (option == "--input=mixed") input_kind = "mixed";
+            else throw std::invalid_argument("unknown option: " + option);
+        }
         // Guard count multiplication before allocating.
         const auto size = static_cast<std::size_t>(n);
         if (size > std::vector<float>().max_size() / size)
             throw std::invalid_argument("matrix size is too large");
         const auto count = size * size;
         std::vector<float> a(count), b(count), reference(count), output(count);
+        // Fixed seed makes A's local experiments reproducible. C owns the
+        // final shared generator, and may choose its own documented seed.
+        const unsigned seed = 2026;
+        std::mt19937 random(seed);
+        auto random_value = [&] {
+            // Use the top 24 bits to produce a float in [-1, 1].
+            return static_cast<float>(random() >> 8) / 16777215.0f * 2.0f - 1.0f;
+        };
         for (std::size_t i = 0; i < count; ++i) {
-            a[i] = static_cast<float>(static_cast<int>(i % 11) - 5) / 7;
-            b[i] = static_cast<float>(static_cast<int>(i % 7) - 3) / 5;
+            if (input_kind == "pattern") {
+                a[i] = static_cast<float>(static_cast<int>(i % 11) - 5) / 7;
+                b[i] = static_cast<float>(static_cast<int>(i % 7) - 3) / 5;
+            } else {
+                a[i] = random_value();
+                b[i] = random_value();
+                if (input_kind == "mixed") {
+                    const float scales[] = {0.01f, 1.0f, 100.0f};
+                    a[i] *= scales[i % 3];
+                    b[i] *= scales[(i / size) % 3];
+                }
+            }
         }
         omp_set_dynamic(0);
         std::cout << "CPU development timings; N=" << n << "; repeats=" << repeats
-                  << "; processors=" << omp_get_num_procs() << '\n';
+                  << "; processors=" << omp_get_num_procs()
+                  << "; input=" << input_kind << "; seed="
+                  << (input_kind == "pattern" ? "n/a" : std::to_string(seed)) << '\n';
         std::cout << "Warm-up + calibration; samples batch calls for >=50 ms to avoid coarse timer resolution.\n";
         auto measure = [&](auto multiply, std::vector<float>& target) {
             multiply();
