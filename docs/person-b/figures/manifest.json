@@ -1,0 +1,81 @@
+{
+  "matplotlib_version": "3.8.2",
+  "main_sizes": [
+    128,
+    256,
+    512,
+    1024,
+    2048,
+    4096
+  ],
+  "mean_rows": 60,
+  "measured_samples": 180,
+  "source_logs": [
+    {
+      "file": "timings-large-257-seed4294967295.txt",
+      "sha256": "62d3fbc36c74c0d587b0052a56a22e015f2cb2a1f08441b852e641bd0c2efea1"
+    },
+    {
+      "file": "timings-mixed-1025-seed2026.txt",
+      "sha256": "2e15a348709da69f9d56b516f5c3ff2a2b9f2cbb7401d533f635458508e9086e"
+    },
+    {
+      "file": "timings-random-1024-seed2026.txt",
+      "sha256": "91b9ea1e3a25cc882cee4a0477a538f79ea6fffb93065a0a8f93dd0b71f90d90"
+    },
+    {
+      "file": "timings-random-128-seed2026.txt",
+      "sha256": "1ece0510221ccff344a9677f1ee344e63f65e52bafa02a68097fdf64afdb0cff"
+    },
+    {
+      "file": "timings-random-2048-seed2026.txt",
+      "sha256": "45e55345629629c717f93ca18733884d1be6172b6e8e38413948db888c0b9534"
+    },
+    {
+      "file": "timings-random-2051-seed2026.txt",
+      "sha256": "93fd6acde1e647fffba294c4f8d0ff1d9b6431ff05d776da2dcf998362f5054f"
+    },
+    {
+      "file": "timings-random-256-seed2026.txt",
+      "sha256": "9693a911125ce1374d91090cb7cd924a9f293e1318a388ace687e0639af3f9c2"
+    },
+    {
+      "file": "timings-random-4096-seed2026.txt",
+      "sha256": "eeb0fed7175cdb77007f0b8c45eadccb304970dd09db999a8f7b605ae2cbde4b"
+    },
+    {
+      "file": "timings-random-512-seed2026.txt",
+      "sha256": "6e357ae1e2f32cce0f2f37820f2038743fa75727872edaadfea96049ec77a358"
+    },
+    {
+      "file": "timings-small-257-seed0.txt",
+      "sha256": "247e1c2aff1ca541ccb860eef424a1e9ae13ecf7acaa6d2095e3a0afb7c84675"
+    }
+  ],
+  "formats": [
+    "png (300 dpi)",
+    "svg",
+    "pdf"
+  ],
+  "artifacts": [
+    "01-scaling.pdf",
+    "01-scaling.png",
+    "01-scaling.svg",
+    "02-block-sweep.pdf",
+    "02-block-sweep.png",
+    "02-block-sweep.svg",
+    "03-timing-stages.pdf",
+    "03-timing-stages.png",
+    "03-timing-stages.svg",
+    "04-throughput.pdf",
+    "04-throughput.png",
+    "04-throughput.svg",
+    "05-tiling-gain.pdf",
+    "05-tiling-gain.png",
+    "05-tiling-gain.svg",
+    "06-edge-workloads.pdf",
+    "06-edge-workloads.png",
+    "06-edge-workloads.svg"
+  ],
+  "scope": "Person B GPU development measurements; no CPU/GPU crossover claim"
+}
