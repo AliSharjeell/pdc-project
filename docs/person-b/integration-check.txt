@@ -1,0 +1,1 @@
+PASS: single MSVC executable links sequential, all three OpenMP strategies and all six CUDA configurations; mixed N=33

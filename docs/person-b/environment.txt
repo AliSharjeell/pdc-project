@@ -1,0 +1,17 @@
+Recorded: 2026-10-12, Asia/Karachi
+Repository base: 41d6ab9
+Build: nvcc -std=c++17 -O3 -arch=sm_86 -Xcompiler /W4,/fp:strict
+Host compiler: MSVC 19.44.35228.0, Visual Studio Build Tools 2022
+Windows SDK: Microsoft.Windows.SDK.CPP / .x64 10.0.26100.3916 (headers 10.0.26100.0)
+Host arrays: pageable std::vector<float>
+GPU warm-up: one full call per configuration; measured samples: three
+CPU reference: one full sequential call, for validation only
+Mixed 1025, odd 2051 and scaled 257 validation runs were executed while the 4096 CPU reference ran; do not treat reference timings as isolated CPU benchmarks.
+CPU: Intel(R) Core(TM) i5-10400 CPU @ 2.90GHz; cores=6; logical=12
+OS: Microsoft Windows 11 Pro; version=10.0.26200; visible_memory_KiB=16598480
+NVIDIA GeForce RTX 3060, 610.47, 12288 MiB
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2025 NVIDIA Corporation
+Built on Wed_Aug_20_13:58:20_Pacific_Daylight_Time_2025
+Cuda compilation tools, release 13.0, V13.0.88
+Build cuda_13.0.r13.0/compiler.36424714_0

@@ -1,0 +1,30 @@
+GPU development timings; N=1025; repeats=3; input=mixed; seed=2026
+device=NVIDIA GeForce RTX 3060; compute=8.6; driver_api=13030; runtime=13030; memory_MiB=12287
+One full-call warm-up per configuration; every measured result checked outside timings.
+Stage times: CUDA events. Total: host wall time including allocation, transfers, synchronization and cleanup.
+sequential_reference_ms=1529.102900 samples=1 (validation reference only)
+sample strategy=naive block=8 repeat=1 h2d_ms=2.999072 kernel_ms=2.688320 d2h_ms=1.611904 total_ms=8.966600 PASS
+sample strategy=naive block=8 repeat=2 h2d_ms=2.998016 kernel_ms=3.880768 d2h_ms=1.550304 total_ms=10.206800 PASS
+sample strategy=naive block=8 repeat=3 h2d_ms=3.045536 kernel_ms=2.723680 d2h_ms=1.554016 total_ms=9.155700 PASS
+mean strategy=naive block=8 h2d_ms=3.014208 kernel_ms=3.097589 d2h_ms=1.572075 total_ms=9.443033 min_total_ms=8.966600 max_total_ms=10.206800 kernel_GFLOPS=695.308841 total_GFLOPS=228.081505 max_abs_error=0.000000 PASS
+sample strategy=naive block=16 repeat=1 h2d_ms=2.982752 kernel_ms=2.705568 d2h_ms=1.599392 total_ms=8.864300 PASS
+sample strategy=naive block=16 repeat=2 h2d_ms=2.999232 kernel_ms=3.665984 d2h_ms=1.558048 total_ms=9.900700 PASS
+sample strategy=naive block=16 repeat=3 h2d_ms=2.962944 kernel_ms=2.750720 d2h_ms=1.624864 total_ms=9.016000 PASS
+mean strategy=naive block=16 h2d_ms=2.981643 kernel_ms=3.040757 d2h_ms=1.594101 total_ms=9.260333 min_total_ms=8.864300 max_total_ms=9.900700 kernel_GFLOPS=708.304218 total_GFLOPS=232.581396 max_abs_error=0.000000 PASS
+sample strategy=naive block=32 repeat=1 h2d_ms=3.059328 kernel_ms=3.035520 d2h_ms=1.537984 total_ms=9.385400 PASS
+sample strategy=naive block=32 repeat=2 h2d_ms=2.966496 kernel_ms=3.318816 d2h_ms=1.530688 total_ms=9.453900 PASS
+sample strategy=naive block=32 repeat=3 h2d_ms=2.992640 kernel_ms=3.041792 d2h_ms=1.516608 total_ms=9.143300 PASS
+mean strategy=naive block=32 h2d_ms=3.006155 kernel_ms=3.132043 d2h_ms=1.528427 total_ms=9.327533 min_total_ms=9.143300 max_total_ms=9.453900 kernel_GFLOPS=687.660257 total_GFLOPS=230.905768 max_abs_error=0.000000 PASS
+sample strategy=tiled block=8 repeat=1 h2d_ms=3.004000 kernel_ms=2.795744 d2h_ms=1.580736 total_ms=9.099500 PASS
+sample strategy=tiled block=8 repeat=2 h2d_ms=2.967680 kernel_ms=2.803584 d2h_ms=1.548288 total_ms=8.921800 PASS
+sample strategy=tiled block=8 repeat=3 h2d_ms=3.099808 kernel_ms=2.761664 d2h_ms=1.584928 total_ms=9.316100 PASS
+mean strategy=tiled block=8 h2d_ms=3.023829 kernel_ms=2.786997 d2h_ms=1.571317 total_ms=9.112467 min_total_ms=8.921800 max_total_ms=9.316100 kernel_GFLOPS=772.796312 total_GFLOPS=236.355460 max_abs_error=0.000000 PASS
+sample strategy=tiled block=16 repeat=1 h2d_ms=3.005440 kernel_ms=2.202624 d2h_ms=1.558048 total_ms=8.514800 PASS
+sample strategy=tiled block=16 repeat=2 h2d_ms=2.990144 kernel_ms=2.204608 d2h_ms=1.568128 total_ms=8.413600 PASS
+sample strategy=tiled block=16 repeat=3 h2d_ms=3.007488 kernel_ms=2.203648 d2h_ms=1.537472 total_ms=8.438200 PASS
+mean strategy=tiled block=16 h2d_ms=3.001024 kernel_ms=2.203627 d2h_ms=1.554549 total_ms=8.455533 min_total_ms=8.413600 max_total_ms=8.514800 kernel_GFLOPS=977.380261 total_GFLOPS=254.718557 max_abs_error=0.000000 PASS
+sample strategy=tiled block=32 repeat=1 h2d_ms=3.007456 kernel_ms=2.716256 d2h_ms=1.569600 total_ms=9.247900 PASS
+sample strategy=tiled block=32 repeat=2 h2d_ms=3.015776 kernel_ms=2.702912 d2h_ms=1.619104 total_ms=9.421100 PASS
+sample strategy=tiled block=32 repeat=3 h2d_ms=3.008512 kernel_ms=2.709056 d2h_ms=1.546784 total_ms=9.110000 PASS
+mean strategy=tiled block=32 h2d_ms=3.010581 kernel_ms=2.709408 d2h_ms=1.578496 total_ms=9.259667 min_total_ms=9.110000 max_total_ms=9.421100 kernel_GFLOPS=794.926891 total_GFLOPS=232.598141 max_abs_error=0.000000 PASS
+PASS: all six CUDA configurations matched sequential on every measured sample.
