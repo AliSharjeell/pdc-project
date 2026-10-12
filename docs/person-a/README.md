@@ -44,6 +44,9 @@ Recorded on 2026-10-12, Windows, Intel Core i7-12700H (14 cores / 20 logical pro
 - [Checks](checks.txt)
 - [Original sizes 128–1024](local-timings.txt) and [original sweep](configuration-sweep.txt): historical development runs using the repeating `pattern` input before the readability refactor.
 - New CPU input choices: `random` (default; dense signed values in [-1,1], seed 2026), `mixed` (random values scaled by 0.01/1/100), and `pattern` (original repeating fixture). These are A's local fixtures; C still owns the shared input generator.
+- [Heavy random case](large-random-timings.txt): N=2048, 3 measured samples, 4 threads, static scheduling, tile 32. All three OpenMP versions matched the sequential output.
+- [Tile-edge / mixed-magnitude case](edge-mixed-timings.txt): N=1025, 3 measured samples, random values scaled by 0.01/1/100. All three versions passed; tile 32 has leftover rows/columns.
+- [New random sweep](random-configuration-sweep.txt): N=256, seed 2026, all 75 configurations (3 schedules, threads 1/2/4/8/12, tiled sizes 16/32/64); chunk size 1.
 
 One warm-up and calibration precede 3 measured samples. Calls are batched to exceed the local timer's coarse resolution; reported time is the mean per multiplication. Allocation, input creation and validation are outside the timer. Output initialization inside a multiplication is included. Batches reuse input/output buffers (warm caches).
 
@@ -59,6 +62,25 @@ Historical example at N=1024, before the readability refactor (4 threads, static
 | OpenMP tiled | 77.333 |
 
 Rows were fastest in this local example. Collapsed i-j-k retains the baseline's strided B access; rows use contiguous i-k-j access. Tiling did not beat rows here, so the final report should use measured results instead of assuming tiling always wins. Timing varies with machine load and warm-cache behavior.
+
+New N=2048 random case, after the readability refactor:
+
+| Version (4 OpenMP threads) | Mean time (ms) |
+| --- | ---: |
+| Sequential | 68864.333 |
+| OpenMP rows | 439.667 |
+| OpenMP collapsed | 9024.333 |
+| OpenMP tiled (32) | 454.667 |
+
+The naive baseline has costly strided access to B; rows/tiles change the access order. These large speedups should not be described as gains from four threads alone. The timing comparison checks agreement with float sequential output; the separate small correctness suite checks an independent double reference. Neither establishes numerical stability for every possible float input.
+
+Commands to reproduce the new development runs:
+
+```powershell
+.\build\cpu-timing.exe 2048 3 --input=random
+.\build\cpu-timing.exe 1025 3 --input=mixed
+.\build\cpu-timing.exe 256 3 --sweep --input=random
+```
 
 ## Handoff
 
