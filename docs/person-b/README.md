@@ -138,6 +138,9 @@ can take minutes. Optional 8192 is supported if runtime and memory permit.
 
 ## Recorded results and completion
 
+The [figure pack](figures/README.md) contains six report figures in PNG/SVG/PDF,
+ready-to-use captions, editable CSV exports and a reproducible plotting script.
+
 See [results.md](results.md) for the measured tables, raw-log links and limits
 on interpretation, and [environment.txt](environment.txt) for the exact machine
 and toolchain. Main random sizes 128/256/512/1024/2048/4096, mixed N=1025,

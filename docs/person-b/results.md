@@ -1,5 +1,8 @@
 # GPU measurement results
 
+See the [figure pack and captions](figures/README.md) for report-ready charts
+generated from these raw measurements, with PNG/SVG/PDF and CSV exports.
+
 Recorded on 2026-10-12 on the i5-10400 / RTX 3060 12 GiB machine. See
 [environment.txt](environment.txt) for compiler, OS, driver and measurement metadata.
 All times below are arithmetic means of three measured full calls after one
