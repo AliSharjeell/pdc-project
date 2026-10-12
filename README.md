@@ -27,4 +27,30 @@ Compare sequential C++, OpenMP CPU, and CUDA GPU multiplication.
 
 ## Current status
 
-Setup in progress. B and C folders are placeholders for their owners.
+**A — Ali Sharjeel: done.** Sequential baseline, 3 OpenMP strategies (rows, collapsed, tiled), scheduling options, thread counts, CPU checks and local timings. Details: [A's notes](docs/person-a/README.md).
+
+**B — next:** implement CUDA in `src/cuda/`; document GPU setup and results in `docs/person-b/`.
+
+**C — next:** implement shared inputs/checks and runner, then CSV, graphs and report. A's local CPU experiments are development results; the final shared-machine comparison is still needed.
+
+## Run A's code
+
+Install GCC/G++ with OpenMP. CUDA is not needed for CPU work.
+
+Windows PowerShell (from the repo folder):
+```powershell
+.\build-cpu.ps1
+.\build\cpu-check.exe
+.\build\cpu-timing.exe 256 3
+.\build\cpu-timing.exe 256 3 --sweep
+```
+
+Linux / WSL:
+```sh
+sh build-cpu.sh
+./build/cpu-check
+./build/cpu-timing 256 3
+./build/cpu-timing 256 3 --sweep
+```
+
+Timing arguments: matrix size, repeat count, optional full CPU configuration sweep.
