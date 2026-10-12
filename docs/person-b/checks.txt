@@ -1,0 +1,15 @@
+PASS N=1
+PASS N=2
+PASS N=7
+PASS N=8
+PASS N=9
+PASS N=15
+PASS N=16
+PASS N=17
+PASS N=31
+PASS N=32
+PASS N=33
+PASS N=65
+PASS N=128
+PASS N=257
+PASS: 1512 GPU output checks + 11 invalid-input checks; all six configurations, repeated calls, independent double oracle

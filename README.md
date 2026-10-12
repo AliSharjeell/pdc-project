@@ -53,7 +53,9 @@ Multiplication does roughly `2*N^3` arithmetic operations. Doubling N gives abou
 
 **A is implemented:** readable row, collapsed and tiled OpenMP functions, scheduling/thread options, checks and CPU experiments. Read [A's notes](docs/person-a/README.md).
 
-**B starts:** implement the reserved `matmul_cuda` interface. **C starts:** build shared inputs/checks and a runner calling everyone's functions. B/C folders are placeholders; their implementation is still theirs to do.
+**B is implemented:** naive and shared-memory CUDA, blocks 8/16/32, GPU correctness checks and separate transfer/kernel/total timings. Read [B's build, validation and timing notes](docs/person-b/README.md).
+
+**C starts:** build shared inputs/checks and a runner calling everyone's functions. C's shared benchmarking/report folders remain placeholders.
 
 ## 5. Rules for a fair comparison
 

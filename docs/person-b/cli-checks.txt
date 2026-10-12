@@ -1,0 +1,12 @@
+PASS zero N: ERROR: N and repeats must be positive integers
+PASS negative N: ERROR: N and repeats must be positive integers
+PASS malformed N: ERROR: N and repeats must be positive integers
+PASS zero repeats: ERROR: N and repeats must be positive integers
+PASS unknown input: ERROR: unknown input kind: unknown
+PASS negative seed: ERROR: seed must be an unsigned integer
+PASS seed overflow: ERROR: seed exceeds unsigned range
+PASS empty seed: ERROR: seed must be an unsigned integer
+PASS malformed seed: ERROR: seed must be an unsigned integer
+PASS unknown option: ERROR: unknown option: --unknown
+PASS extra argument: ERROR: usage: cuda-timing [N] [repeats] [--input=random|mixed|pattern|small|large] [--seed=2026]
+PASS: 11 CUDA timing CLI invalid-input checks

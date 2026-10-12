@@ -18,7 +18,7 @@ void matmul_sequential(const float* a, const float* b, float* c, int n);
 void matmul_openmp(const float* a, const float* b, float* c, int n,
                    const CpuOptions& options = {});
 
-// Interface reservation for Person B; there is no CUDA implementation yet.
+// CUDA implementations: naive and shared-memory tiled multiplication.
 enum class CudaStrategy { naive, tiled };
 struct CudaOptions {
     int block_size = 16;
