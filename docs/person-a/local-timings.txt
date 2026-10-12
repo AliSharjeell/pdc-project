@@ -1,0 +1,28 @@
+CPU development timings; N=128; repeats=3; processors=20
+Warm-up + calibration; samples batch calls for >=50 ms to avoid coarse timer resolution.
+sequential mean_ms=1.010 speedup=1.000 efficiency=1.000 GFLOPS=4.151
+rows schedule=static threads=4 tile=n/a mean_ms=0.122 speedup=8.255 efficiency=2.064 GFLOPS=34.268
+collapsed schedule=static threads=4 tile=n/a mean_ms=0.586 speedup=1.724 efficiency=0.431 GFLOPS=7.158
+tiled schedule=static threads=4 tile=32 mean_ms=0.121 speedup=8.344 efficiency=2.086 GFLOPS=34.637
+PASS: all timed OpenMP outputs matched sequential.
+CPU development timings; N=256; repeats=3; processors=20
+Warm-up + calibration; samples batch calls for >=50 ms to avoid coarse timer resolution.
+sequential mean_ms=10.292 speedup=1.000 efficiency=1.000 GFLOPS=3.260
+rows schedule=static threads=4 tile=n/a mean_ms=0.693 speedup=14.857 efficiency=3.714 GFLOPS=48.440
+collapsed schedule=static threads=4 tile=n/a mean_ms=3.812 speedup=2.699 efficiency=0.675 GFLOPS=8.801
+tiled schedule=static threads=4 tile=32 mean_ms=0.917 speedup=11.227 efficiency=2.807 GFLOPS=36.605
+PASS: all timed OpenMP outputs matched sequential.
+CPU development timings; N=512; repeats=3; processors=20
+Warm-up + calibration; samples batch calls for >=50 ms to avoid coarse timer resolution.
+sequential mean_ms=73.333 speedup=1.000 efficiency=1.000 GFLOPS=3.660
+rows schedule=static threads=4 tile=n/a mean_ms=8.000 speedup=9.167 efficiency=2.292 GFLOPS=33.554
+collapsed schedule=static threads=4 tile=n/a mean_ms=41.333 speedup=1.774 efficiency=0.444 GFLOPS=6.494
+tiled schedule=static threads=4 tile=32 mean_ms=7.708 speedup=9.514 efficiency=2.378 GFLOPS=34.824
+PASS: all timed OpenMP outputs matched sequential.
+CPU development timings; N=1024; repeats=3; processors=20
+Warm-up + calibration; samples batch calls for >=50 ms to avoid coarse timer resolution.
+sequential mean_ms=3743.000 speedup=1.000 efficiency=1.000 GFLOPS=0.574
+rows schedule=static threads=4 tile=n/a mean_ms=59.667 speedup=62.732 efficiency=15.683 GFLOPS=35.991
+collapsed schedule=static threads=4 tile=n/a mean_ms=940.333 speedup=3.981 efficiency=0.995 GFLOPS=2.284
+tiled schedule=static threads=4 tile=32 mean_ms=77.333 speedup=48.401 efficiency=12.100 GFLOPS=27.769
+PASS: all timed OpenMP outputs matched sequential.
