@@ -1,8 +1,10 @@
 #include "matmul.hpp"
+#include <algorithm>
 #include <cmath>
 #include <iostream>
 #include <limits>
 #include <omp.h>
+#include <random>
 #include <stdexcept>
 #include <vector>
 
@@ -16,11 +18,21 @@ int main() {
         for (int n : {1, 2, 17, 33, 65}) {
             const auto count = static_cast<std::size_t>(n) * n;
             std::vector<float> a(count), b(count), expected(count), actual(count);
-            for (int fixture = 0; fixture < 3; ++fixture) {
+            std::mt19937 random(2026);
+            for (int fixture = 0; fixture < 5; ++fixture) {
                 for (std::size_t i = 0; i < count; ++i) {
                     a[i] = fixture == 2 ? 1.0f : static_cast<float>(static_cast<int>(i % 11) - 5) / 7;
                     b[i] = fixture == 0 ? (i / n == i % n ? 1.0f : 0.0f) :
                            fixture == 2 ? 1.0f : static_cast<float>(static_cast<int>(i % 7) - 3) / 5;
+                    if (fixture >= 3) {
+                        a[i] = static_cast<float>(random() >> 8) / 16777215.0f * 2.0f - 1.0f;
+                        b[i] = static_cast<float>(random() >> 8) / 16777215.0f * 2.0f - 1.0f;
+                        if (fixture == 4) {
+                            const float scales[] = {0.125f, 1.0f, 8.0f};
+                            a[i] *= scales[i % 3];
+                            b[i] *= scales[(i / n) % 3];
+                        }
+                    }
                 }
                 // Independent double-precision oracle, identity and all-ones fixtures.
                 for (int i = 0; i < n; ++i)

@@ -1,1 +1,1 @@
-PASS: 2715 CPU output checks + 5 invalid-input checks
+PASS: 4525 CPU output checks + 5 invalid-input checks
