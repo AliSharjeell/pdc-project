@@ -1,0 +1,7 @@
+CPU development timings; N=2048; repeats=3; processors=20; input=random; seed=2026
+Warm-up + calibration; samples batch calls for >=50 ms to avoid coarse timer resolution.
+sequential mean_ms=68864.333 speedup=1.000 efficiency=1.000 GFLOPS=0.249
+rows schedule=static threads=4 tile=n/a mean_ms=439.667 speedup=156.628 efficiency=39.157 GFLOPS=39.075
+collapsed schedule=static threads=4 tile=n/a mean_ms=9024.333 speedup=7.631 efficiency=1.908 GFLOPS=1.904
+tiled schedule=static threads=4 tile=32 mean_ms=454.667 speedup=151.461 efficiency=37.865 GFLOPS=37.786
+PASS: all timed OpenMP outputs matched sequential.
