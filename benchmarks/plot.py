@@ -35,6 +35,9 @@ def load(args):
     df = pd.read_csv(args.csv)
     df = df.drop_duplicates(subset=KEY, keep="last")           # re-runs: newest row wins
     df = df[(df.input == args.input) & (df.seed == args.seed)]
+    if args.exclude_sizes:
+        drop = {int(s) for s in args.exclude_sizes.split(",") if s.strip()}
+        df = df[~df.n.isin(drop)]
     machines = sorted(df.machine.unique())
     if args.machine:
         df = df[df.machine == args.machine]
@@ -89,6 +92,8 @@ def main():
     p.add_argument("--input", default="random")
     p.add_argument("--seed", type=int, default=2026)
     p.add_argument("--machine", default="")
+    p.add_argument("--exclude-sizes", default="",
+                   help="comma-separated N values to leave out of the figures, e.g. edge sizes such as 2051")
     args = p.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
