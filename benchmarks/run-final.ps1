@@ -14,10 +14,10 @@ Push-Location (Split-Path $PSScriptRoot -Parent)
 try {
     if (!(Test-Path $Exe)) { throw "Build first: $Exe not found" }
     New-Item -ItemType Directory -Force -Path results | Out-Null
-    $cuda = @(); if ($Cuda) { $cuda = @('--cuda') }
+    $cudaArgs = @(); if ($Cuda) { $cudaArgs = @('--cuda') }
     function Run([string[]]$Arguments) {
         Write-Host "`n>>> $Exe $($Arguments -join ' ')" -ForegroundColor Cyan
-        & $Exe @Arguments @cuda "--csv=$Csv" "--label=$Label" "--collapsed-max-n=$CollapsedMaxN" 2>&1 |
+        & $Exe @Arguments @cudaArgs "--csv=$Csv" "--label=$Label" "--collapsed-max-n=$CollapsedMaxN" 2>&1 |
             Tee-Object -FilePath results\run-log.txt -Append
         if ($LASTEXITCODE -ne 0) { throw "Run failed (exit $LASTEXITCODE); see results\run-log.txt" }
     }
