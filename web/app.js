@@ -71,12 +71,12 @@
 
     if (cpuWins) {
       const ratio = (d.cuda_total_ms / d.omp_ms).toFixed(1);
-      winnerText.textContent = `OpenMP CPU wins ${ratio}x`;
-      note.innerHTML = `<strong>Crossover Insight (N = ${n}):</strong> OpenMP CPU beats CUDA end-to-end by <strong>${ratio}&times;</strong> (${fmtTime(d.omp_ms)} vs ${fmtTime(d.cuda_total_ms)}) because GPU allocation &amp; PCIe copies dwarf a ${fmtTime(d.cuda_kernel_ms)} kernel. Click <strong>256</strong> to watch the GPU take over.`;
+      winnerText.textContent = `CPU ${ratio}x faster than GPU`;
+      note.innerHTML = `At <strong>N = ${n}</strong>, OpenMP CPU finishes <strong>${ratio}&times;</strong> ahead of CUDA (${fmtTime(d.omp_ms)} vs ${fmtTime(d.cuda_total_ms)}) because GPU allocation and PCIe copies dwarf a ${fmtTime(d.cuda_kernel_ms)} kernel. Select <strong>256</strong> to see the crossover.`;
     } else {
       const ratio = (d.omp_ms / d.cuda_total_ms).toFixed(1);
-      winnerText.textContent = `CUDA GPU wins ${ratio}x over CPU`;
-      note.innerHTML = `At <strong>N = ${n}</strong>, CUDA (<code>${d.cuda_total_label}</code>) finishes in <strong>${fmtTime(d.cuda_total_ms)} total</strong> including PCIe copies &mdash; <strong>${d.cuda_total_speedup}&times;</strong> faster than sequential and <strong>${ratio}&times;</strong> faster than 12-thread OpenMP.`;
+      winnerText.textContent = `CUDA ${ratio}x faster than CPU`;
+      note.innerHTML = `At <strong>N = ${n}</strong>, CUDA (<code>${d.cuda_total_label}</code>) finishes in <strong>${fmtTime(d.cuda_total_ms)} total</strong> including PCIe copies, <strong>${d.cuda_total_speedup}&times;</strong> faster than sequential and <strong>${ratio}&times;</strong> faster than 12-thread OpenMP.`;
     }
 
     // Log-compressed bar width so huge 1159x differences remain cleanly visible
@@ -242,13 +242,13 @@
       cellsC[row * GRID_N + col].classList.add("c-write");
 
       badge.className = "sim-phase-badge phase-miss";
-      badge.textContent = `CACHE MISS #${simState.step + 1}`;
-      status.textContent = `Single thread computes C[${row},${col}] — jumping down column ${col} of B (stride N)`;
+      badge.textContent = `Cache miss #${simState.step + 1}`;
+      status.textContent = `One thread computes C[${row},${col}] by stepping down column ${col} of B (stride N)`;
       document.getElementById("grid-b-sub").textContent = "strided column jumps";
-      document.getElementById("grid-c-sub").textContent = "1 cell sequentially";
-      document.getElementById("tele-workers").textContent = "1 CPU Thread";
-      document.getElementById("tele-mem").textContent = "Strided B (L3 Misses)";
-      document.getElementById("tele-sync").textContent = "None (Sequential)";
+      document.getElementById("grid-c-sub").textContent = "one cell sequentially";
+      document.getElementById("tele-workers").textContent = "1 CPU thread";
+      document.getElementById("tele-mem").textContent = "Strided B (L3 misses)";
+      document.getElementById("tele-sync").textContent = "None";
       document.getElementById("tele-result").textContent = "499.91 s · 0.275 GFLOPS";
     } else if (simState.mode === "omp") {
       sramTray.hidden = true;
@@ -279,14 +279,14 @@
       }
 
       badge.className = "sim-phase-badge phase-omp";
-      badge.textContent = `4 PARALLEL TILES · k-TILE ${kTile + 1}/2`;
-      status.textContent = `Threads T0–T3 own 4 disjoint tiles of C and read row ${localK} of B contiguously (stride-1)`;
+      badge.textContent = `4 parallel tiles · k-tile ${kTile + 1}/2`;
+      status.textContent = `Threads T0 to T3 write disjoint tiles of C and read row ${localK} of B contiguously`;
       document.getElementById("grid-b-sub").textContent = "contiguous row hits";
-      document.getElementById("grid-c-sub").textContent = "4 disjoint tiles (0 locks)";
-      document.getElementById("tele-workers").textContent = "12 OpenMP Threads";
-      document.getElementById("tele-mem").textContent = "Cache-Blocked Stride-1";
-      document.getElementById("tele-sync").textContent = "0 Locks · Implicit Barrier";
-      document.getElementById("tele-result").textContent = "6.85 s · 72.9x Speedup";
+      document.getElementById("grid-c-sub").textContent = "4 disjoint tiles, 0 locks";
+      document.getElementById("tele-workers").textContent = "12 OpenMP threads";
+      document.getElementById("tele-mem").textContent = "Cache-blocked stride-1";
+      document.getElementById("tele-sync").textContent = "0 locks · implicit barrier";
+      document.getElementById("tele-result").textContent = "6.85 s · 72.9x speedup";
     } else {
       // CUDA Shared Memory Tiled: 4 phases per k-tile (Load -> Barrier 1 -> Compute -> Barrier 2)
       sramTray.hidden = false;
@@ -317,8 +317,8 @@
           sramB[i].classList.add("cuda-tile-b");
         }
         badge.className = "sim-phase-badge phase-omp";
-        badge.textContent = `TILE ${kTile + 1}/2 · COOPERATIVE LOAD`;
-        status.textContent = "All 16 block threads load 1 element of A and 1 of B from global VRAM into on-chip SRAM";
+        badge.textContent = `Tile ${kTile + 1}/2 · load to SRAM`;
+        status.textContent = "All 16 block threads load 1 element of A and 1 of B from VRAM into on-chip SRAM";
       } else if (phase === 1) {
         for (let i = 0; i < 16; i++) {
           sramA[i].classList.add("cuda-tile-a");
@@ -326,16 +326,16 @@
         }
         b1.classList.add("lit");
         badge.className = "sim-phase-badge phase-barrier";
-        badge.textContent = "BARRIER 1 · __syncthreads()";
-        status.textContent = "Block pauses until all threads finish writing tile_a and tile_b into __shared__ memory";
+        badge.textContent = "Barrier 1 · __syncthreads()";
+        status.textContent = "Block waits until every thread finishes loading tile_a and tile_b into __shared__ memory";
       } else if (phase === 2) {
         for (let i = 0; i < 16; i++) {
           sramA[i].classList.add("c-read-b-hit");
           sramB[i].classList.add("c-read-b-hit");
         }
         badge.className = "sim-phase-badge phase-compute";
-        badge.textContent = `TILE ${kTile + 1}/2 · SRAM COMPUTE`;
-        status.textContent = "All threads reuse SRAM tiles in parallel using __fmul_rn / __fadd_rn (zero global reads)";
+        badge.textContent = `Tile ${kTile + 1}/2 · SRAM compute`;
+        status.textContent = "All threads multiply from SRAM with __fmul_rn and __fadd_rn (no global reads)";
       } else {
         for (let i = 0; i < 16; i++) {
           sramA[i].classList.add("c-done");
@@ -343,16 +343,16 @@
         }
         b2.classList.add("lit");
         badge.className = "sim-phase-badge phase-barrier";
-        badge.textContent = "BARRIER 2 · __syncthreads()";
-        status.textContent = "Block pauses before next tile load so fast warps never overwrite SRAM still in use";
+        badge.textContent = "Barrier 2 · __syncthreads()";
+        status.textContent = "Block waits before next tile load so fast warps do not overwrite SRAM in use";
       }
 
       document.getElementById("grid-b-sub").textContent = "coalesced tile load";
       document.getElementById("grid-c-sub").textContent = "16x16 GPU block";
-      document.getElementById("tele-workers").textContent = "256 Threads / Block";
-      document.getElementById("tele-mem").textContent = "On-Chip __shared__ SRAM";
+      document.getElementById("tele-workers").textContent = "256 threads / block";
+      document.getElementById("tele-mem").textContent = "On-chip __shared__ SRAM";
       document.getElementById("tele-sync").textContent = "2× __syncthreads()";
-      document.getElementById("tele-result").textContent = "431 ms Kernel · 1,159.5x";
+      document.getElementById("tele-result").textContent = "431 ms kernel · 1,159.5x";
     }
   }
 
@@ -446,11 +446,11 @@
     const kernPct = ((kern / total) * 100).toFixed(1);
     const verdict = document.getElementById("anat-verdict");
     if (n === 128) {
-      verdict.innerHTML = `<strong>Why GPU loses at N=128:</strong> The actual kernel takes only <strong>${fmtTime(kern)} (${kernPct}%)</strong>, while per-call <code>cudaMalloc</code> and PCIe transfers swallow <strong>${(100 - Number(kernPct)).toFixed(1)}%</strong>. OpenMP wins 4.1&times; here.`;
+      verdict.innerHTML = `<strong>GPU loses at N=128:</strong> Kernel compute takes only <strong>${fmtTime(kern)} (${kernPct}%)</strong> while per-call <code>cudaMalloc</code> and PCIe copies take <strong>${(100 - Number(kernPct)).toFixed(1)}%</strong>. OpenMP CPU finishes 4.1&times; faster here.`;
     } else if (n === 256) {
-      verdict.innerHTML = `<strong>Crossover Point (N=256):</strong> Compute grows as $O(N^3)$ while transfers grow only as $O(N^2)$. Even though transfers still take ${copyPct}%, CUDA total (${fmtTime(total)}) already overtakes OpenMP (${fmtTime(d.omp_ms)}).`.replace(/\$O\(N\^3\)\$/g, "O(N³)").replace(/\$O\(N\^2\)\$/g, "O(N²)");
+      verdict.innerHTML = `<strong>Crossover at N=256:</strong> Arithmetic grows as O(N³) while copies grow as O(N²). Even with transfers at ${copyPct}%, CUDA total (${fmtTime(total)}) overtakes OpenMP (${fmtTime(d.omp_ms)}).`;
     } else {
-      verdict.innerHTML = `<strong>Compute Dominates at N=${n}:</strong> The kernel accounts for <strong>${kernPct}%</strong> and PCIe transfers take <strong>${copyPct}%</strong>. Even with full H2D/D2H copy and allocation overhead, CUDA beats 12-thread OpenMP by <strong>${(d.omp_ms / total).toFixed(1)}&times;</strong>.`;
+      verdict.innerHTML = `<strong>Kernel takes ${kernPct}% at N=${n}:</strong> PCIe transfers take <strong>${copyPct}%</strong>. Even with full copy and allocation time included, CUDA finishes <strong>${(d.omp_ms / total).toFixed(1)}&times;</strong> ahead of 12-thread OpenMP.`;
     }
   }
 
@@ -675,9 +675,9 @@
     bindPointTooltips(canvas);
 
     document.getElementById("chart-footer").innerHTML = `
-      <div class="insight-chip"><strong>L3 Cache Cliff (Sequential)</strong>Peaks at 2.45 GFLOPS (N=128), drops to 1.28 (N=1024), then plunges to 0.275 GFLOPS once matrices exceed the 12 MB L3 cache.</div>
-      <div class="insight-chip"><strong>Power-of-Two Conflict Misses</strong>N=2051 does 0.4% more FLOPs than 2048 yet runs 17% faster sequentially (47.85 s vs 57.61 s) by breaking cache-set aliasing.</div>
-      <div class="insight-chip"><strong>1,159.5x Peak Kernel Speedup</strong>At N=4096, CUDA tiled (16&times;16) hits 318.8 GFLOPS kernel throughput and 732.8x end-to-end speedup including transfers.</div>
+      <div class="insight-chip"><strong>L3 cache cliff on sequential</strong>Throughput drops from 2.45 GFLOPS at N=128 to 0.275 GFLOPS at N=4096 once the 192 MiB matrices exceed the 12 MB L3 cache.</div>
+      <div class="insight-chip"><strong>Power-of-two conflict misses</strong>N=2051 does 0.4% more FLOPs than N=2048 yet runs 17% faster sequentially (47.85 s vs 57.61 s) by avoiding cache-set aliasing.</div>
+      <div class="insight-chip"><strong>Where CUDA tiled slows down</strong>At odd size N=2051, CUDA tiled (16&times;16) runs 1.53&times; slower than naive (93.4 ms vs 61.2 ms) because partial edge blocks still pay both barriers.</div>
     `;
   }
 
@@ -772,7 +772,7 @@
     document.getElementById("chart-heading").textContent = isTotal
       ? "CUDA Strategy & Block Size — Total Wall Time at N = 4096"
       : "CUDA Strategy & Block Size — Kernel Time at N = 4096";
-    document.getElementById("chart-desc").textContent = "Lower is better. 16×16 (256 threads, 2 KiB shared memory) hits the optimal occupancy sweet spot on RTX 3060.";
+    document.getElementById("chart-desc").textContent = "Lower is better. 16×16 (256 threads, 2 KiB SRAM) balances SM occupancy and shared-memory reuse on RTX 3060.";
 
     document.getElementById("chart-subcontrols").innerHTML = `
       <button type="button" class="sub-pill ${!isTotal ? "active" : ""}" data-bmetric="kernel">Kernel Only</button>
@@ -898,9 +898,9 @@
     bindPointTooltips(canvas);
 
     document.getElementById("chart-footer").innerHTML = `
-      <div class="insight-chip"><strong>Balanced Dense Work</strong>Every row/tile performs identical FLOPs, so <code>static</code> wins for <code>tiled</code> (7.63 s) with minimal queue overhead.</div>
-      <div class="insight-chip"><strong>Tile 64 Wins at N=4096</strong>6.85 s (<strong>72.9x</strong> vs seq, 20.05 GFLOPS) &mdash; 10% faster than tile 32 and 40% faster than tile 16.</div>
-      <div class="insight-chip"><strong>Why Collapsed Was Skipped</strong><code>collapsed</code> keeps strided <code>i-j-k</code> access on <code>B</code>, stalling at 4.1&ndash;5.5x speedup at N=512&ndash;1024.</div>
+      <div class="insight-chip"><strong>Balanced dense work</strong>Every row and tile performs equal arithmetic, so <code>static</code> leads for <code>tiled</code> (7.63 s) with minimal scheduling overhead.</div>
+      <div class="insight-chip"><strong>Tile 64 leads at N=4096</strong>6.85 s (72.9x vs sequential, 20.05 GFLOPS), 10% faster than tile 32 and 40% faster than tile 16.</div>
+      <div class="insight-chip"><strong>Why collapsed is omitted above 1024</strong><code>collapsed</code> keeps strided <code>i-j-k</code> reads on <code>B</code> and stalls at 4.1 to 5.5x speedup at N=512 to 1024.</div>
     `;
   }
 
