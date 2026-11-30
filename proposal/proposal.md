@@ -1,18 +1,19 @@
 ---
-geometry: "margin=0.55in"
-fontsize: 10pt
+documentclass: extarticle
+geometry: "margin=0.5in"
+fontsize: 9pt
 colorlinks: true
 linkcolor: NavyBlue
 header-includes: |
   \usepackage{booktabs}
   \usepackage{tabularx}
   \usepackage{enumitem}
-  \setlist[itemize]{noitemsep, topsep=2pt, leftmargin=14pt}
+  \setlist[itemize]{noitemsep, topsep=1pt, leftmargin=13pt}
   \pagenumbering{gobble}
-  \setlength{\parskip}{3.5pt}
+  \setlength{\parskip}{2.5pt}
   \setlength{\parindent}{0pt}
   \usepackage{titlesec}
-  \titlespacing*{\section}{0pt}{7pt}{2pt}
+  \titlespacing*{\section}{0pt}{5pt}{1.5pt}
   \titleformat{\section}{\normalfont\normalsize\bfseries}{}{0pt}{}
 ---
 
