@@ -13,7 +13,7 @@
 | **Source Code & Tests** | `include/matmul.hpp`, `src/cpu/`, `src/cuda/`, `tests/`, `benchmarks/` | Sequential C++, OpenMP (`rows`, `collapsed`, `tiled`), CUDA (`naive`, shared-memory `tiled`), 25,601+ automated checks |
 | **Final Report & Figures** | [report/report.pdf](report/report.pdf) · [report/report.md](report/report.md) · `report/figures/` | Parallel design explanation, 9 figures (time, speedup, GFLOPS, thread scaling, **parallel efficiency**, schedules, tiles, CUDA blocks, GPU stages) & 5 tables |
 | **Final Benchmark Data** | [results/final/benchmark.csv](results/final/benchmark.csv) · [report/figures/summary.md](report/figures/summary.md) | 510 measured rows on Intel i5-10400 + NVIDIA RTX 3060 (12 GB), **0 failures**, `max_abs_error = 0.0` |
-| **Viva / Oral Defense Guide** | [docs/viva-guide.md](docs/viva-guide.md) | Code walkthrough, parallelization & synchronization Q&A, headline metrics, and fast live-demo commands |
+| **Viva / Oral Defense Guide** | [docs/viva-guide.pdf](docs/viva-guide.pdf) · [docs/viva-guide.md](docs/viva-guide.md) | 60-second pitch, file walkthrough, 20 simplified Q&As, numbers cheat-sheet, and fast live-demo commands |
 
 ## Headline Results (`i5-10400 + RTX 3060`, $N = 4096$, seed `2026`)
 
