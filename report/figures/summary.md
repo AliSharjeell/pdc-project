@@ -63,3 +63,29 @@ Ratios are tiled time / non-tiled time. Below 1.00 means tiling is faster; above
 | 4096 | tiled/static/12t/tile32 | 65.56 | 5.46 |
 | 4096 | tiled/static/12t/tile16 | 43.90 | 3.66 |
 | 4096 | tiled/static/12t/tile64 | 72.95 | 6.08 |
+
+## OpenMP thread scaling and efficiency at N=4096 (static schedule)
+
+| Strategy | Threads | Mean ms | Speedup vs seq | Self-speedup (T1/Tp) | Pure efficiency | Baseline efficiency | GFLOPS |
+|---|---|---|---|---|---|---|---|
+| rows | 1 | 43,357.864 | 11.53x | 1.00x | 1.00 (100.0%) | 11.53 | 3.17 |
+| rows | 2 | 23,436.397 | 21.33x | 1.85x | 0.93 (92.5%) | 10.67 | 5.86 |
+| rows | 4 | 13,591.752 | 36.78x | 3.19x | 0.80 (79.8%) | 9.20 | 10.11 |
+| rows | 8 | 10,735.297 | 46.57x | 4.04x | 0.50 (50.5%) | 5.82 | 12.80 |
+| rows | 12 | 8,746.273 | 57.16x | 4.96x | 0.41 (41.3%) | 4.76 | 15.71 |
+| tiled (tile 32) | 1 | 53,741.475 | 9.30x | 1.00x | 1.00 (100.0%) | 9.30 | 2.56 |
+| tiled (tile 32) | 2 | 28,080.091 | 17.80x | 1.91x | 0.96 (95.7%) | 8.90 | 4.89 |
+| tiled (tile 32) | 4 | 14,758.520 | 33.87x | 3.64x | 0.91 (91.0%) | 8.47 | 9.31 |
+| tiled (tile 32) | 8 | 8,938.084 | 55.93x | 6.01x | 0.75 (75.2%) | 6.99 | 15.38 |
+| tiled (tile 32) | 12 | 7,625.150 | 65.56x | 7.05x | 0.59 (58.7%) | 5.46 | 18.02 |
+
+## CUDA block-size and stage breakdown at N=4096
+
+| Strategy | Block | H2D ms | Kernel ms | D2H ms | Total ms | Kernel speedup | Total speedup | Kernel GFLOPS |
+|---|---|---|---|---|---|---|---|---|
+| cuda naive | 8x8 | 150.766 | 1,202.425 | 70.357 | 1,449.737 | 415.8x | 344.8x | 114.3 |
+| cuda naive | 16x16 | 148.718 | 475.741 | 73.194 | 718.953 | 1050.8x | 695.3x | 288.9 |
+| cuda naive | 32x32 | 189.538 | 606.684 | 55.974 | 894.439 | 824.0x | 558.9x | 226.5 |
+| cuda tiled | 8x8 | 167.395 | 626.112 | 71.201 | 881.622 | 798.4x | 567.0x | 219.5 |
+| cuda tiled | 16x16 | 160.967 | 431.129 | 67.029 | 682.168 | 1159.5x | 732.8x | 318.8 |
+| cuda tiled | 32x32 | 167.848 | 671.728 | 77.926 | 941.038 | 744.2x | 531.2x | 204.6 |
