@@ -180,13 +180,53 @@ def main():
             strategies = [x for x in ("rows", "collapsed", "tiled") if x in set(s.strategy)]
             width = 0.25
             for i, sc in enumerate(("static", "dynamic", "guided")):
-                vals = [s[(s.strategy == st) & (s.schedule == sc)].time_s.mean() for st in strategies]
-                ax.bar([j + (i - 1) * width for j in range(len(strategies))], [v * 1000 for v in vals],
-                       width, color=COLORS[sc], label=sc)
+                vals = [s[(s.strategy == st) & (s.schedule == sc)].time_s.mean() * 1000 for st in strategies]
+                xs_bar = [j + (i - 1) * width for j in range(len(strategies))]
+                bars = ax.bar(xs_bar, vals, width, color=COLORS[sc], label=sc)
+                for bar, val in zip(bars, vals):
+                    ax.text(bar.get_x() + bar.get_width() / 2, val, f"{val:,.0f}",
+                            ha="center", va="bottom", fontsize=8)
             ax.set_xticks(range(len(strategies))); ax.set_xticklabels(strategies)
-            ax.set_yscale("log"); ax.set_ylabel("Time per multiplication (ms)"); ax.legend(title="schedule")
+            ax.set_ylim(0, s.time_s.max() * 1000 * 1.18)
+            ax.set_ylabel("Time per multiplication (ms)"); ax.legend(title="schedule")
             ax.set_title(f"OpenMP schedules, N={int(n_big)}, {t_max} threads"); ax.grid(True, axis="y", alpha=0.3)
             save(fig, out, "fig05-schedules")
+
+    # ---- 9. OpenMP efficiency vs thread count (static, tile 32) at largest N --------------
+    if not scaling.empty:
+        n_big = scaling.n.max()
+        s = scaling[scaling.n == n_big]
+        fig, axes = plt.subplots(1, 2, figsize=(11, 4.3))
+        threads = sorted(s.threads.unique())
+        for strategy, g in s.groupby("strategy"):
+            g = g.sort_values("threads")
+            one = g[g.threads == 1].time_s
+            if not one.empty:
+                pure_eff = (one.iloc[0] / g.time_s) / g.threads
+                axes[0].plot(g.threads, pure_eff, "o-", color=COLORS[strategy], label=strategy)
+                for th, ef in zip(g.threads, pure_eff):
+                    offset = 7 if strategy == "tiled" else -13
+                    axes[0].annotate(f"{ef:.2f}", (th, ef), textcoords="offset points",
+                                     xytext=(0, offset), ha="center", fontsize=8, color=COLORS[strategy])
+            axes[1].plot(g.threads, g.efficiency, "o-", color=COLORS[strategy], label=strategy)
+            for th, ef in zip(g.threads, g.efficiency):
+                offset = 7 if strategy == "rows" else -13
+                axes[1].annotate(f"{ef:.2f}", (th, ef), textcoords="offset points",
+                                 xytext=(0, offset), ha="center", fontsize=8, color=COLORS[strategy])
+        axes[0].axhline(1.0, color="black", lw=1, ls=":", label="ideal (1.0)")
+        axes[0].axvline(6, color="gray", lw=1, ls="--", alpha=0.6, label="6 physical cores")
+        axes[0].set_ylim(0, 1.18)
+        axes[0].set_ylabel("Pure thread efficiency: (T_1 / T_p) / p")
+        axes[0].set_title("Pure thread efficiency (same strategy)")
+        axes[1].axhline(1.0, color="gray", lw=1, ls=":", label="1.0 reference")
+        axes[1].axvline(6, color="gray", lw=1, ls="--", alpha=0.6, label="6 physical cores")
+        axes[1].set_ylim(0, max(s.efficiency.max() * 1.18, 1.2))
+        axes[1].set_ylabel("Baseline efficiency: (T_seq / T_p) / p")
+        axes[1].set_title("Baseline-relative efficiency (incl. memory-order gains)")
+        for ax in axes:
+            ax.set_xlabel("OpenMP threads"); ax.set_xticks(threads); ax.grid(True, alpha=0.3); ax.legend(fontsize=8)
+        fig.suptitle(f"OpenMP parallel efficiency vs thread count, N={int(n_big)}, static schedule, tile 32")
+        save(fig, out, "fig09-openmp-efficiency")
 
     # ---- 6. tile size ---------------------------------------------------------------------
     tiled = cpu[(cpu.strategy == "tiled") & (cpu.schedule == "static")]
@@ -293,6 +333,45 @@ def main():
             erows.append([int(n), label(r), f"{r.speedup:.2f}", f"{r.efficiency:.2f}"])
     if erows:
         lines += [md_table(["N", "Configuration", "Speedup vs sequential", "Efficiency (speedup/threads)"], erows), ""]
+
+    if not scaling.empty:
+        n_big = int(scaling.n.max())
+        s = scaling[scaling.n == n_big]
+        tscale_rows = []
+        for strategy in ("rows", "tiled"):
+            g = s[s.strategy == strategy].sort_values("threads")
+            if g.empty:
+                continue
+            one = g[g.threads == 1].time_s
+            t1 = one.iloc[0] if not one.empty else None
+            for r in g.itertuples():
+                self_sp = (t1 / r.time_s) if t1 else float("nan")
+                pure_eff = (self_sp / r.threads) if t1 else float("nan")
+                tscale_rows.append([
+                    f"{strategy}" + (f" (tile {int(r.tile)})" if pd.notna(r.tile) else ""),
+                    int(r.threads), fmt_ms(r.time_s), f"{r.speedup:.2f}x",
+                    f"{self_sp:.2f}x", f"{pure_eff:.2f} ({pure_eff * 100:.1f}%)",
+                    f"{r.efficiency:.2f}", f"{r.gflops:.2f}"
+                ])
+        if tscale_rows:
+            lines += [f"## OpenMP thread scaling and efficiency at N={n_big} (static schedule)\n",
+                      md_table(["Strategy", "Threads", "Mean ms", "Speedup vs seq",
+                                "Self-speedup (T1/Tp)", "Pure efficiency", "Baseline efficiency", "GFLOPS"],
+                               tscale_rows), ""]
+
+    if not gpu.empty:
+        n_big = int(gpu.n.max())
+        s = gpu[gpu.n == n_big].sort_values(["strategy", "block"])
+        grows = []
+        for r in s.itertuples():
+            grows.append([
+                f"cuda {r.strategy}", f"{int(r.block)}x{int(r.block)}",
+                fmt_ms(r.h2d_s), fmt_ms(r.kernel_s), fmt_ms(r.d2h_s), fmt_ms(r.time_s),
+                f"{r.kernel_speedup:.1f}x", f"{r.speedup:.1f}x", f"{r.kernel_gflops:.1f}"
+            ])
+        lines += [f"## CUDA block-size and stage breakdown at N={n_big}\n",
+                  md_table(["Strategy", "Block", "H2D ms", "Kernel ms", "D2H ms", "Total ms",
+                            "Kernel speedup", "Total speedup", "Kernel GFLOPS"], grows), ""]
     (out / "summary.md").write_text("\n".join(lines), encoding="utf-8")
     print("wrote", out / "summary.md")
 
