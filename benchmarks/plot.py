@@ -187,8 +187,9 @@ def main():
                     ax.text(bar.get_x() + bar.get_width() / 2, val, f"{val:,.0f}",
                             ha="center", va="bottom", fontsize=8)
             ax.set_xticks(range(len(strategies))); ax.set_xticklabels(strategies)
-            ax.set_ylim(0, s.time_s.max() * 1000 * 1.18)
-            ax.set_ylabel("Time per multiplication (ms)"); ax.legend(title="schedule")
+            ax.set_ylim(0, s.time_s.max() * 1000 * 1.28)
+            ax.set_ylabel("Time per multiplication (ms)")
+            ax.legend(title="schedule", loc="upper center", ncol=3, frameon=True)
             ax.set_title(f"OpenMP schedules, N={int(n_big)}, {t_max} threads"); ax.grid(True, axis="y", alpha=0.3)
             save(fig, out, "fig05-schedules")
 
@@ -198,6 +199,10 @@ def main():
         s = scaling[scaling.n == n_big]
         fig, axes = plt.subplots(1, 2, figsize=(11, 4.3))
         threads = sorted(s.threads.unique())
+        base_by_st = {}
+        for strategy, g in s.groupby("strategy"):
+            g = g.sort_values("threads")
+            base_by_st[strategy] = dict(zip(g.threads, g.efficiency))
         for strategy, g in s.groupby("strategy"):
             g = g.sort_values("threads")
             one = g[g.threads == 1].time_s
@@ -205,12 +210,14 @@ def main():
                 pure_eff = (one.iloc[0] / g.time_s) / g.threads
                 axes[0].plot(g.threads, pure_eff, "o-", color=COLORS[strategy], label=strategy)
                 for th, ef in zip(g.threads, pure_eff):
-                    offset = 7 if strategy == "tiled" else -13
+                    offset = 8 if strategy == "tiled" else -14
                     axes[0].annotate(f"{ef:.2f}", (th, ef), textcoords="offset points",
                                      xytext=(0, offset), ha="center", fontsize=8, color=COLORS[strategy])
             axes[1].plot(g.threads, g.efficiency, "o-", color=COLORS[strategy], label=strategy)
+            other = "tiled" if strategy == "rows" else "rows"
             for th, ef in zip(g.threads, g.efficiency):
-                offset = 7 if strategy == "rows" else -13
+                other_ef = base_by_st.get(other, {}).get(th, ef)
+                offset = 8 if ef >= other_ef else -14
                 axes[1].annotate(f"{ef:.2f}", (th, ef), textcoords="offset points",
                                  xytext=(0, offset), ha="center", fontsize=8, color=COLORS[strategy])
         axes[0].axhline(1.0, color="black", lw=1, ls=":", label="ideal (1.0)")
