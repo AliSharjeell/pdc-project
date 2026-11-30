@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dense Matrix Multiplication — OpenMP (CPU) vs CUDA (GPU) | PDC Showcase</title>
+  <meta name="description" content="Interactive performance showcase comparing Sequential C++, OpenMP (CPU), and CUDA (GPU) dense matrix multiplication up to 4096x4096 on Intel i5-10400 and NVIDIA RTX 3060.">
+  <meta name="theme-color" content="#F8F7F4">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar" id="topbar">
+    <div class="wrap topbar-inner">
+      <a href="#overview" class="brand" aria-label="PDC Matrix Multiplication Showcase Home">
+        <svg class="brand-mark" width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="5.5" height="5.5" rx="1" fill="#18181B"/>
+          <rect x="8.25" y="1" width="5.5" height="5.5" rx="1" fill="#0072B2"/>
+          <rect x="15.5" y="1" width="5.5" height="5.5" rx="1" fill="#0072B2" fill-opacity="0.45"/>
+          <rect x="1" y="8.25" width="5.5" height="5.5" rx="1" fill="#0072B2"/>
+          <rect x="8.25" y="8.25" width="5.5" height="5.5" rx="1" fill="#D55E00"/>
+          <rect x="15.5" y="8.25" width="5.5" height="5.5" rx="1" fill="#D55E00" fill-opacity="0.55"/>
+          <rect x="1" y="15.5" width="5.5" height="5.5" rx="1" fill="#18181B" fill-opacity="0.35"/>
+          <rect x="8.25" y="15.5" width="5.5" height="5.5" rx="1" fill="#0F766E"/>
+          <rect x="15.5" y="15.5" width="5.5" height="5.5" rx="1" fill="#0F766E"/>
+        </svg>
+        <span class="brand-name">MATMUL<span class="brand-sep">/</span>PDC</span>
+      </a>
+
+      <nav class="nav" aria-label="Presentation sections">
+        <a href="#overview" class="nav-link active" data-section="overview">01 Overview</a>
+        <a href="#how-it-works" class="nav-link" data-section="how-it-works">02 How It Works</a>
+        <a href="#race" class="nav-link" data-section="race">03 Speed Race</a>
+        <a href="#benchmarks" class="nav-link" data-section="benchmarks">04 Benchmarks</a>
+        <a href="#deliverables" class="nav-link" data-section="deliverables">05 Deliverables</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <a href="docs/report.pdf" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+          Open Report PDF
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ==================== 01. HERO: SHOW, DON'T TELL ==================== -->
+    <section class="section hero-section" id="overview">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow enter-1">
+            <span class="dot-live" aria-hidden="true"></span>
+            PARALLEL &amp; DISTRIBUTED COMPUTING &middot; i5-10400 + RTX 3060
+          </div>
+          <h1 class="hero-title enter-2">
+            499.9 seconds<br>
+            down to <span class="accent-cuda">0.43 seconds.</span>
+          </h1>
+          <p class="hero-lead enter-3">
+            Dense <strong>4096 &times; 4096</strong> matrix multiplication (137.4 billion FLOPs, 192 MiB) compared across Sequential C++, OpenMP (CPU), and CUDA (GPU) &mdash; <strong>510 / 510 runs verified at 0.0 error</strong>.
+          </p>
+
+          <div class="hero-actions enter-4">
+            <a href="#how-it-works" class="btn btn-primary">Watch Live Execution</a>
+            <a href="#race" class="btn btn-secondary">Run Speed Race</a>
+          </div>
+
+          <div class="hero-meta enter-4">
+            <div class="meta-block">
+              <span class="meta-label">Team</span>
+              <span class="meta-val">Muhammad Saim <span class="mono-id">23K-0708</span> &middot; Ali Sharjeel <span class="mono-id">23K-0904</span> &middot; Mishaal Fahim <span class="mono-id">23K-0923</span></span>
+            </div>
+            <div class="meta-block">
+              <span class="meta-label">Course Teacher</span>
+              <span class="meta-val">Sir Zulfiqar Ali</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive First-Screen Proof Panel -->
+        <div class="hero-panel enter-3" aria-label="Interactive matrix size performance comparison">
+          <div class="panel-header">
+            <div>
+              <span class="panel-kicker">LIVE MEASUREMENT INSPECTOR</span>
+              <h2 class="panel-title">Pick matrix size N</h2>
+            </div>
+            <div class="winner-pill" id="hero-winner-pill">
+              <span class="winner-dot"></span>
+              <span id="hero-winner-text">CUDA wins 10.0x over CPU</span>
+            </div>
+          </div>
+
+          <div class="size-pills" id="hero-size-pills" role="tablist" aria-label="Select matrix size N">
+            <button type="button" class="pill" data-n="128" role="tab" aria-selected="false">128</button>
+            <button type="button" class="pill" data-n="256" role="tab" aria-selected="false">256</button>
+            <button type="button" class="pill" data-n="512" role="tab" aria-selected="false">512</button>
+            <button type="button" class="pill" data-n="1024" role="tab" aria-selected="false">1024</button>
+            <button type="button" class="pill" data-n="2048" role="tab" aria-selected="false">2048</button>
+            <button type="button" class="pill active" data-n="4096" role="tab" aria-selected="true">4096</button>
+          </div>
+
+          <div class="workload-strip">
+            <div><span class="wl-k">Operations</span> <strong class="mono" id="hero-flops">137.4 B FLOPs</strong></div>
+            <div><span class="wl-k">A / B / C Footprint</span> <strong class="mono" id="hero-mem">192.0 MiB</strong></div>
+            <div><span class="wl-k">Max Error</span> <strong class="mono ok-text">0.0 (PASS)</strong></div>
+          </div>
+
+          <div class="hero-bars" id="hero-bars">
+            <!-- Populated dynamically from window.BENCHMARK_DATA -->
+          </div>
+
+          <div class="crossover-callout" id="hero-crossover-note">
+            At <strong>N = 4096</strong>, CUDA tiled (16&times;16) finishes in <strong>682 ms total</strong> including PCIe transfers &mdash; <strong>732.8&times;</strong> faster than sequential and <strong>10.0&times;</strong> faster than 12-thread OpenMP.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 02. DARK STAGE: LIVE MEMORY & BARRIER SIMULATOR ==================== -->
+    <section class="section dark-stage" id="how-it-works">
+      <div class="wrap">
+        <div class="section-head section-head-split">
+          <div>
+            <span class="section-num">02 &middot; PARALLEL ARCHITECTURE</span>
+            <h2 class="section-title">Watch why memory order and shared memory win.</h2>
+          </div>
+          <div class="seg-control dark-seg" id="sim-mode-tabs" role="tablist" aria-label="Execution model">
+            <button type="button" class="seg-btn active" data-mode="seq" role="tab" aria-selected="true">1. Sequential (i-j-k)</button>
+            <button type="button" class="seg-btn" data-mode="omp" role="tab" aria-selected="false">2. OpenMP (CPU Tiled)</button>
+            <button type="button" class="seg-btn" data-mode="cuda" role="tab" aria-selected="false">3. CUDA (__shared__)</button>
+          </div>
+        </div>
+
+        <div class="sim-layout">
+          <!-- Left: Live Interactive Matrix Simulation -->
+          <div class="sim-canvas-card">
+            <div class="sim-toolbar">
+              <div class="sim-status">
+                <span class="sim-phase-badge" id="sim-phase-badge">STEP 0</span>
+                <span class="sim-status-text" id="sim-status-text">Strided column read on B causes cache misses</span>
+              </div>
+              <div class="sim-controls">
+                <button type="button" class="icon-btn" id="sim-play-btn" aria-label="Pause or play simulation">Pause</button>
+                <button type="button" class="icon-btn" id="sim-step-btn" aria-label="Step forward one cycle">Step</button>
+                <button type="button" class="icon-btn" id="sim-reset-btn" aria-label="Reset simulation">Reset</button>
+              </div>
+            </div>
+
+            <div class="sim-stage" id="sim-stage">
+              <div class="matrix-trio">
+                <div class="mat-box">
+                  <div class="mat-label">Matrix A <span class="mat-sub">row-major</span></div>
+                  <div class="mat-grid" id="grid-a" aria-label="Matrix A visualization"></div>
+                </div>
+                <div class="mat-op" aria-hidden="true">&times;</div>
+                <div class="mat-box">
+                  <div class="mat-label">Matrix B <span class="mat-sub" id="grid-b-sub">strided column jump</span></div>
+                  <div class="mat-grid" id="grid-b" aria-label="Matrix B visualization"></div>
+                </div>
+                <div class="mat-op" aria-hidden="true">=</div>
+                <div class="mat-box">
+                  <div class="mat-label">Output C <span class="mat-sub" id="grid-c-sub">1 cell at a time</span></div>
+                  <div class="mat-grid" id="grid-c" aria-label="Matrix C visualization"></div>
+                </div>
+              </div>
+
+              <!-- Shared Memory SRAM Tray (visible in CUDA mode) -->
+              <div class="sram-tray" id="sram-tray" hidden>
+                <div class="sram-head">
+                  <span class="sram-title">ON-CHIP __shared__ MEMORY (2 KiB SRAM / 16&times;16 BLOCK)</span>
+                  <div class="barrier-pills">
+                    <span class="barrier-pill" id="barrier-1">Barrier 1: __syncthreads() Load</span>
+                    <span class="barrier-pill" id="barrier-2">Barrier 2: __syncthreads() Reuse</span>
+                  </div>
+                </div>
+                <div class="sram-grids">
+                  <div class="sram-slot">
+                    <span class="sram-slot-label">tile_a[4][4]</span>
+                    <div class="mini-grid" id="sram-a"></div>
+                  </div>
+                  <div class="sram-slot">
+                    <span class="sram-slot-label">tile_b[4][4]</span>
+                    <div class="mini-grid" id="sram-b"></div>
+                  </div>
+                  <div class="sram-note" id="sram-note">
+                    All 16 threads in the block load 1 element of A and 1 element of B cooperatively, wait at Barrier 1, multiply from SRAM, then wait at Barrier 2 before loading the next tile.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Telemetry Footer inside Simulator -->
+              <div class="sim-telemetry">
+                <div class="tele-item">
+                  <span class="tele-k">Active Workers</span>
+                  <strong class="mono" id="tele-workers">1 CPU Thread</strong>
+                </div>
+                <div class="tele-item">
+                  <span class="tele-k">Memory Pattern</span>
+                  <strong class="mono" id="tele-mem">Strided B (Misses)</strong>
+                </div>
+                <div class="tele-item">
+                  <span class="tele-k">Synchronization</span>
+                  <strong class="mono" id="tele-sync">None (Sequential)</strong>
+                </div>
+                <div class="tele-item">
+                  <span class="tele-k">N=4096 Measured</span>
+                  <strong class="mono" id="tele-result">499.91 s &middot; 0.275 GFLOPS</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Real Code Excerpt & Explanation -->
+          <div class="sim-code-card">
+            <div class="code-head">
+              <span class="code-file mono" id="code-file">src/cpu/sequential.cpp</span>
+              <span class="code-tag" id="code-tag">Baseline</span>
+            </div>
+            <pre class="code-pre"><code id="code-body"></code></pre>
+            <div class="code-takeaways" id="code-takeaways"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 03. SPEED RACE & GPU COPY ANATOMY ==================== -->
+    <section class="section" id="race">
+      <div class="wrap">
+        <div class="section-head section-head-split">
+          <div>
+            <span class="section-num">03 &middot; REAL-RATIO SPEED RACE &amp; TRANSFER TAX</span>
+            <h2 class="section-title">Feel the speedup &mdash; and see where GPU time goes.</h2>
+          </div>
+          <div class="race-toolbar">
+            <div class="size-pills compact-pills" id="race-size-pills" role="tablist" aria-label="Choose race matrix size">
+              <button type="button" class="pill" data-n="128" role="tab" aria-selected="false">128</button>
+              <button type="button" class="pill" data-n="256" role="tab" aria-selected="false">256</button>
+              <button type="button" class="pill" data-n="512" role="tab" aria-selected="false">512</button>
+              <button type="button" class="pill" data-n="1024" role="tab" aria-selected="false">1024</button>
+              <button type="button" class="pill" data-n="2048" role="tab" aria-selected="false">2048</button>
+              <button type="button" class="pill active" data-n="4096" role="tab" aria-selected="true">4096</button>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="race-start-btn">Run Race</button>
+          </div>
+        </div>
+
+        <div class="race-grid">
+          <!-- Left: Live Proportional Race -->
+          <div class="card race-card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Execution Race at N = <span id="race-n-label">4096</span></h3>
+                <p class="card-sub" id="race-sub">Real ratio compressed to a 4-second window (fastest finishes first)</p>
+              </div>
+              <span class="mono race-clock" id="race-clock">Ready</span>
+            </div>
+
+            <div class="race-tracks" id="race-tracks">
+              <!-- Rendered by app.js -->
+            </div>
+          </div>
+
+          <!-- Right: GPU Copy vs Kernel Breakdown -->
+          <div class="card anatomy-card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">Where GPU Time Goes (N = <span id="anat-n-label">4096</span>)</h3>
+                <p class="card-sub" id="anat-sub">Best CUDA total wall time broken into PCIe transfers vs. compute</p>
+              </div>
+              <span class="mono anat-total" id="anat-total">682.2 ms</span>
+            </div>
+
+            <div class="stacked-bar-wrap">
+              <div class="stacked-bar" id="anat-stacked-bar" role="img" aria-label="GPU execution time stage breakdown"></div>
+            </div>
+
+            <div class="anat-legend" id="anat-legend"></div>
+
+            <div class="anat-verdict" id="anat-verdict"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 04. INTERACTIVE BENCHMARK EXPLORER ==================== -->
+    <section class="section surface-band" id="benchmarks">
+      <div class="wrap">
+        <div class="section-head section-head-split">
+          <div>
+            <span class="section-num">04 &middot; MEASURED RESULTS (510 ROWS &middot; SEED 2026)</span>
+            <h2 class="section-title">Scaling, efficiency, and hardware discoveries.</h2>
+          </div>
+          <div class="seg-control" id="chart-tabs" role="tablist" aria-label="Benchmark chart view">
+            <button type="button" class="seg-btn active" data-chart="scaling" role="tab" aria-selected="true">Scaling &amp; GFLOPS</button>
+            <button type="button" class="seg-btn" data-chart="efficiency" role="tab" aria-selected="false">Thread Efficiency</button>
+            <button type="button" class="seg-btn" data-chart="blocks" role="tab" aria-selected="false">CUDA Blocks</button>
+            <button type="button" class="seg-btn" data-chart="schedules" role="tab" aria-selected="false">Schedules &amp; Tiles</button>
+          </div>
+        </div>
+
+        <div class="card chart-shell">
+          <div class="chart-top">
+            <div>
+              <h3 class="chart-heading" id="chart-heading">Execution Time &amp; Throughput vs. Matrix Size</h3>
+              <p class="chart-desc" id="chart-desc">Hover any point to inspect exact milliseconds, speedup, and GFLOPS.</p>
+            </div>
+            <div class="chart-subcontrols" id="chart-subcontrols"></div>
+          </div>
+
+          <div class="chart-canvas" id="chart-canvas"></div>
+
+          <div class="chart-footer" id="chart-footer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 05. VERIFICATION & ONE-CLICK DELIVERABLES ==================== -->
+    <section class="section" id="deliverables">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="section-num">05 &middot; VERIFICATION &amp; ARTIFACTS</span>
+          <h2 class="section-title">Bit-exact verification and evaluation documents.</h2>
+        </div>
+
+        <div class="proof-grid">
+          <div class="proof-card">
+            <span class="proof-num mono ok-text">510 / 510</span>
+            <span class="proof-label">Benchmark Rows PASS</span>
+            <span class="proof-detail">Zero failures across all OpenMP &amp; CUDA configs</span>
+          </div>
+          <div class="proof-card">
+            <span class="proof-num mono">0.0</span>
+            <span class="proof-label">Max Absolute Error</span>
+            <span class="proof-detail">Bit-exact via /fp:strict + __fmul_rn / __fadd_rn</span>
+          </div>
+          <div class="proof-card">
+            <span class="proof-num mono">25,601+</span>
+            <span class="proof-label">Automated Unit Checks</span>
+            <span class="proof-detail">19,564 shared + 4,525 CPU + 1,512 GPU checks</span>
+          </div>
+          <div class="proof-card">
+            <span class="proof-num mono">11</span>
+            <span class="proof-label">Distinct Workloads</span>
+            <span class="proof-detail">128&ndash;4096 random, 1025/2051 edge, small/large/mixed</span>
+          </div>
+        </div>
+
+        <div class="docs-grid">
+          <a href="docs/report.pdf" target="_blank" rel="noopener" class="doc-card">
+            <div class="doc-badge pdf-badge">PDF &middot; 14 pages</div>
+            <h3 class="doc-title">Final Project Report</h3>
+            <p class="doc-desc">Parallel design, 9 figures (incl. pure efficiency), 5 tables, and answers to all 5 proposal questions.</p>
+            <span class="doc-cta">Open Report &rarr;</span>
+          </a>
+
+          <a href="docs/PDC-Project-Proposal.pdf" target="_blank" rel="noopener" class="doc-card">
+            <div class="doc-badge pdf-badge">PDF &middot; Submitted</div>
+            <h3 class="doc-title">Project Proposal</h3>
+            <p class="doc-desc">Original submitted PDC proposal with objectives, methodology, hardware spec, and timeline.</p>
+            <span class="doc-cta">Open Proposal &rarr;</span>
+          </a>
+
+          <a href="docs/viva-guide.pdf" target="_blank" rel="noopener" class="doc-card">
+            <div class="doc-badge teal-badge">PDF &middot; Viva Q&amp;A</div>
+            <h3 class="doc-title">Viva Preparation Guide</h3>
+            <p class="doc-desc">60-second pitch, file walkthrough, 20 simplified Q&amp;As, 10-number cheat-sheet, and live demo commands.</p>
+            <span class="doc-cta">Open Viva Guide &rarr;</span>
+          </a>
+
+          <a href="docs/benchmark.csv" download="benchmark.csv" class="doc-card">
+            <div class="doc-badge mono-badge">CSV &middot; 510 rows</div>
+            <h3 class="doc-title">Raw Benchmark Data</h3>
+            <p class="doc-desc">Complete i5-10400 + RTX 3060 measurements with mean, stddev, H2D/kernel/D2H, speedup, and efficiency.</p>
+            <span class="doc-cta">Download CSV &rarr;</span>
+          </a>
+
+          <a href="https://github.com/AliSharjeell/pdc-project" target="_blank" rel="noopener" class="doc-card">
+            <div class="doc-badge dark-badge">GitHub &middot; C++17 / CUDA</div>
+            <h3 class="doc-title">Source Repository</h3>
+            <p class="doc-desc">Sequential C++, OpenMP (`rows`/`collapsed`/`tiled`), CUDA kernels, test suites, and build scripts.</p>
+            <span class="doc-cta">View on GitHub &rarr;</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div>
+        <strong>Dense Matrix Multiplication: OpenMP (CPU) vs CUDA (GPU)</strong>
+        <div class="footer-sub">Parallel &amp; Distributed Computing &middot; Course Teacher: Sir Zulfiqar Ali</div>
+      </div>
+      <div class="footer-team">
+        <span>Muhammad Saim (<span class="mono">23K-0708</span>)</span>
+        <span>Ali Sharjeel (<span class="mono">23K-0904</span>)</span>
+        <span>Mishaal Fahim (<span class="mono">23K-0923</span>)</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
