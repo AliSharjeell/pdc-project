@@ -2,7 +2,7 @@
 title: "Dense Matrix Multiplication: Sequential vs. OpenMP vs. CUDA"
 subtitle: "Parallel and Distributed Computing (PDC) — Final Project Report & Performance Analysis"
 author: "Ali Sharjeel (23K-0904) \\quad|\\quad Muhammad Saim \\quad|\\quad Mishaal Fahim"
-date: "Parallel and Distributed Computing (PDC)"
+date: "Final Project Evaluation"
 geometry: "margin=0.8in"
 fontsize: 10pt
 toc: true
@@ -86,7 +86,9 @@ Reporting both $E_{\text{base}}(p)$ and $E_{\text{pure}}(p)$ separates algorithm
 
 ![Speedup over the sequential baseline vs. matrix size. Best OpenMP reaches 72.9x at N=4096 (81.7x at N=2048); best CUDA reaches 732.8x total and 1,159.5x kernel-only at N=4096.](figures/fig02-speedup-vs-n.png){ width=84% }
 
-![Throughput in GFLOPS (2N^3 / time). Sequential peaks at 2.45 GFLOPS (N=128), drops to 1.28 GFLOPS (N=1024), and plunges to 0.298 GFLOPS (N=2048) and 0.275 GFLOPS (N=4096) once the working set exceeds the 12 MB L3 cache.](figures/fig03-gflops-vs-n.png){ width=84% }
+![Throughput in GFLOPS (2N^3 / time). Sequential peaks at 2.45 GFLOPS (N=128), drops to 1.28 GFLOPS (N=1024), and plunges to 0.298 GFLOPS (N=2048) and 0.275 GFLOPS (N=4096) once the working set exceeds the 12 MB L3 cache.](figures/fig03-gflops-vs-n.png){ width=82% }
+
+\clearpage
 
 **Table 1.** Best configuration per matrix size (`random` input, seed `2026`). $N = 2051$ is the non-divisible tile-edge workload.
 
@@ -100,13 +102,15 @@ Reporting both $E_{\text{base}}(p)$ and $E_{\text{pure}}(p)$ separates algorithm
 | 2051* | 47,848.721 | `tiled/dyn/12t/t32`: 745.419 (64.2x) | `naive/b8`: 125.097 (382.5x) | `naive/b16`: 61.158 (782.4x) |
 | 4096 | 499,911.907 | `tiled/sta/12t/t64`: 6,853.272 (72.9x) | `tiled/b16`: 682.168 (732.8x) | `tiled/b16`: 431.129 (1,159.5x) |
 
-\newpage
+\clearpage
 
 ## 4.2 OpenMP Thread Scaling and Parallel Efficiency
 
-![OpenMP thread scaling at N=4096 (static schedule, tile 32). Left: speedup vs. sequential baseline (includes memory-order gains); Right: pure self-scaling (T_1 / T_p) of each strategy compared to linear ideal scaling.](figures/fig04-thread-scaling.png){ width=96% }
+![OpenMP thread scaling at N=4096 (static schedule, tile 32). Left: speedup vs. sequential baseline (includes memory-order gains); Right: pure self-scaling (T_1 / T_p) of each strategy compared to linear ideal scaling.](figures/fig04-thread-scaling.png){ width=94% }
 
-![OpenMP parallel efficiency vs. thread count at N=4096 (static schedule, tile 32). Left: pure thread efficiency (T_1 / T_p) / p relative to the 6-physical-core boundary; Right: baseline-relative efficiency (T_seq / T_p) / p.](figures/fig09-openmp-efficiency.png){ width=96% }
+![OpenMP parallel efficiency vs. thread count at N=4096 (static schedule, tile 32). Left: pure thread efficiency (T_1 / T_p) / p relative to the 6-physical-core boundary; Right: baseline-relative efficiency (T_seq / T_p) / p.](figures/fig09-openmp-efficiency.png){ width=94% }
+
+\clearpage
 
 **Table 2.** OpenMP thread-scaling execution time, speedup, efficiency, and throughput at $N = 4096$ (`random`, seed `2026`, `static` schedule; sequential baseline $T_{\text{seq}} = 499.912\text{ s}$, 0.275 GFLOPS).
 
@@ -135,17 +139,23 @@ Reporting both $E_{\text{base}}(p)$ and $E_{\text{pure}}(p)$ separates algorithm
 
 Larger problem sizes improve parallel efficiency at every thread count (at $p=12$, $E_{\text{pure}}$ rises from 49.6% at $N=1024$ to 54.1% at $N=2048$ and 58.7% at $N=4096$) because thread launch and barrier overhead are amortized over $O(N^3)$ work. Furthermore, `tiled` maintains markedly higher pure efficiency than `rows` (58.7% vs. 41.3% at 12 threads, $N=4096$) because cache blocking reduces shared DRAM bandwidth contention across the 6 physical cores.
 
+\clearpage
+
 ## 4.3 OpenMP Scheduling Policies and CPU Tile Sizes
 
-![OpenMP schedule comparison at N=4096, 12 threads (linear scale with exact ms values). Schedule choice shifts runtime by at most 14%.](figures/fig05-schedules.png){ width=78% }
+![OpenMP schedule comparison at N=4096, 12 threads (linear scale with exact ms values). Schedule choice shifts runtime by at most 14%.](figures/fig05-schedules.png){ width=76% }
 
-![CPU tile-size comparison for the tiled OpenMP strategy (12 threads, static schedule) across matrix sizes.](figures/fig06-cpu-tile-size.png){ width=78% }
+![CPU tile-size comparison for the tiled OpenMP strategy (12 threads, static schedule) across matrix sizes.](figures/fig06-cpu-tile-size.png){ width=76% }
+
+\clearpage
 
 ## 4.4 CUDA Block Size and GPU Stage Breakdown
 
 ![CUDA naive vs. shared-memory tiled performance across 8x8, 16x16, and 32x32 thread blocks at N=4096.](figures/fig07-cuda-blocks.png){ width=94% }
 
-![Breakdown of GPU execution time (H2D copy, kernel, D2H copy, and total wall time including allocation/cleanup) for the best CUDA configuration at each size.](figures/fig08-gpu-stages.png){ width=82% }
+![Breakdown of GPU execution time (H2D copy, kernel, D2H copy, and total wall time including allocation/cleanup) for the best CUDA configuration at each size.](figures/fig08-gpu-stages.png){ width=78% }
+
+\clearpage
 
 **Table 4.** CUDA block-size and stage breakdown at $N = 4096$ (`random`, seed `2026`; $T_{\text{seq}} = 499,911.9\text{ ms}$).
 
@@ -162,14 +172,14 @@ Larger problem sizes improve parallel efficiency at every thread count (at $p=12
 
 **Table 5.** Summary of automated verification across all benchmark workloads and unit test suites.
 
-| Suite / Workload | Matrix Sizes & Inputs | Configs / Checks | Max Abs Error | Result |
-| :--- | :--- | :--- | ---: | :--- |
+| Suite / Workload | Matrix Sizes & Inputs | Configs / Checks | Max Error | Result |
+| :--- | :--- | :--- | ---: | :---: |
 | Final benchmark (scaling) | $N \in \{128, 256, 512, 1024, 2048, 4096\}$, `random` | 374 rows | `0.0` | **PASS** |
 | Final benchmark (tile-edge) | $N=1025$ (`mixed`), $N=2051$ (`random`) | 46 rows | `0.0` | **PASS** |
 | Final benchmark (stress) | $N=512$ (`mixed`, `small` $0.01\times$, `large` $100\times$) | 90 rows | `0.0` | **PASS** |
-| Shared suite (`tests/shared/check.cpp`) | $N \in \{1,2,7,17,33,65\}$, all 7 input kinds + `double` oracle | 19,564 checks | within tol | **PASS** |
-| CPU suite (`tests/cpu/check.cpp`) | $N \in \{1,2,17,33,65\}$, all strategies/schedules/tiles | 4,525 + 5 invalid | within tol | **PASS** |
-| GPU suite (`src/cuda/check.cpp`) | $N \in \{1..257\}$, 9 fixtures + `double` oracle | 1,512 + 11 invalid | within tol | **PASS** |
+| Shared unit suite | $N \in \{1,2,7,17,33,65\}$, all 7 kinds + `double` oracle | 19,564 checks | within tol | **PASS** |
+| CPU unit suite | $N \in \{1,2,17,33,65\}$, all strategies/schedules/tiles | 4,525 + 5 invalid | within tol | **PASS** |
+| GPU unit suite | $N \in \{1..257\}$, 9 fixtures + `double` oracle | 1,512 + 11 invalid | within tol | **PASS** |
 
 Because MSVC `/fp:strict` and CUDA `__fmul_rn`/`__fadd_rn` execute identical IEEE-754 single-precision rounding in identical inner-loop order, every one of the 510 benchmark rows achieved an **exact bit-for-bit match (`max_abs_error = 0.0`)** against the sequential reference.
 
