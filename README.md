@@ -9,6 +9,7 @@
 
 | Deliverable | Files | Summary |
 | :--- | :--- | :--- |
+| **Live Interactive Showcase** | [pdc-matmul-showcase.vercel.app](https://pdc-matmul-showcase.vercel.app) · `web/` | Minimal interactive presentation site: live size inspector, memory & CUDA `__syncthreads()` simulator, speed race, and SVG benchmark explorer |
 | **Project Proposal** | [proposal/PDC-Project-Proposal.pdf](proposal/PDC-Project-Proposal.pdf) | Submitted PDC project proposal (title, group members & roll numbers, OpenMP + CUDA model, sizes up to 4096, timeline) |
 | **Source Code & Tests** | `include/matmul.hpp`, `src/cpu/`, `src/cuda/`, `tests/`, `benchmarks/` | Sequential C++, OpenMP (`rows`, `collapsed`, `tiled`), CUDA (`naive`, shared-memory `tiled`), 25,601+ automated checks |
 | **Final Report & Figures** | [report/report.pdf](report/report.pdf) · [report/report.md](report/report.md) · `report/figures/` | Parallel design explanation, 9 figures (time, speedup, GFLOPS, thread scaling, **parallel efficiency**, schedules, tiles, CUDA blocks, GPU stages) & 5 tables |
