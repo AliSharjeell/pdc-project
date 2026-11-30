@@ -476,7 +476,7 @@
           </div>
           <div class="rtrack-rail">
             <div class="rtrack-fill" style="width:${(p * 100).toFixed(1)}%;background:${t.color}"></div>
-            <span class="rtrack-badge">${done ? "DONE" : `${Math.round(p * 100)}%`}</span>
+            <span class="rtrack-badge ${done ? "done" : ""}">${done ? "DONE" : `${Math.round(p * 100)}%`}</span>
           </div>
         </div>
       `;
@@ -616,7 +616,7 @@
     let gridSvg = "";
     for (let e = minExp; e <= maxExp; e++) {
       const y = yOf(Math.pow(10, e));
-      const lbl = e >= 0 ? (e >= 3 ? `${Math.pow(10, e - 3)}k` : `${Math.pow(10, e)}`) : `${Math.pow(10, e)}`;
+      const lbl = e >= 6 ? `${Math.pow(10, e - 6)}M` : e >= 3 ? `${Math.pow(10, e - 3)}k` : `${Math.pow(10, e)}`;
       gridSvg += `<line x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}" stroke="rgba(17,19,24,0.08)" />`;
       gridSvg += `<text x="${pad.l - 10}" y="${y + 4}" text-anchor="end" font-family="JetBrains Mono" font-size="11" fill="#6E7484">${lbl}</text>`;
     }
