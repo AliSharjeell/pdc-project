@@ -1,8 +1,8 @@
 ---
-title: "Dense Matrix Multiplication: Sequential vs. OpenMP vs. CUDA"
-subtitle: "Parallel and Distributed Computing (PDC) — Final Project Report & Performance Analysis"
-author: "Ali Sharjeel (23K-0904) \\quad|\\quad Muhammad Saim \\quad|\\quad Mishaal Fahim"
-date: "Final Project Evaluation"
+title: "Dense Matrix Multiplication: A Performance Comparison of OpenMP (CPU) vs CUDA (GPU)"
+subtitle: "Parallel & Distributed Computing — Final Project Report & Performance Analysis"
+author: "Muhammad Saim (23K-0708) \\quad|\\quad Ali Sharjeel (23K-0904) \\quad|\\quad Mishaal Fahim (23K-0923)"
+date: "Course Teacher: Sir Zulfiqar Ali"
 geometry: "margin=0.8in"
 fontsize: 10pt
 toc: true
@@ -35,13 +35,14 @@ Every number in this report comes directly from `results/final/benchmark.csv` (*
 
 | Item | Specification |
 | :--- | :--- |
-| **Team & Ownership** | Ali Sharjeel (23K-0904): Sequential/OpenMP CPU; Muhammad Saim: CUDA GPU; Mishaal Fahim: Shared tests, unified runner, plots & report |
+| **Team & Ownership** | Muhammad Saim (23K-0708): CUDA GPU; Ali Sharjeel (23K-0904): Sequential/OpenMP CPU; Mishaal Fahim (23K-0923): Shared tests, unified runner, plots & report |
+| **Course & Instructor** | Parallel & Distributed Computing — Sir Zulfiqar Ali |
 | **CPU / GPU** | Intel Core i5-10400 (6 physical cores / 12 hardware threads, 2.90 GHz, 12 MB L3) / NVIDIA GeForce RTX 3060 (12 GB GDDR6, `sm_86`) |
 | **OS & Toolchains** | Windows 11 Pro (10.0.26200); MSVC 19.44.35207 (`/O3` via `nvcc -O3`, `/openmp:llvm`, `/fp:strict`); CUDA Toolkit 13.0.88 |
 | **Shared Inputs** | Deterministic MT19937 generator (`tests/shared/inputs.hpp`), seed `2026`; dense random in $[-1, 1]$ for main scaling |
 | **Problem Sizes** | Main scaling: $N \in \{128, 256, 512, 1024, 2048, 4096\}$; tile-edge: $N=1025$ (`mixed`), $N=2051$ (`random`); stress at $N=512$ (`mixed`, `small`, `large`) |
 | **Correctness Rule** | Every output element checked vs. sequential: $|c_{\text{par}} - c_{\text{seq}}| \le 0.001 + 0.001 \cdot |c_{\text{seq}}|$, rejecting any `NaN`/`Inf` |
-| **Timing Protocol** | 1 untimed warm-up (OpenMP/CUDA and sequential $N \le 1024$); 10 repeats at $N \le 1024$, 5 at $2048/4096$ (sequential: 3 and 1); input generation & verification excluded; GPU total wall time and H2D/kernel/D2H event times recorded separately |
+| **Timing Protocol** | 1 untimed warm-up (OpenMP/CUDA and sequential $N \le 1024$); 10 repeats at $N \le 1024$, 5 at $2048/4096$ (sequential: 3 and 1); input generation & verification excluded; standalone CPU timing uses `omp_get_wtime()`, unified runner uses `std::chrono::steady_clock`, and GPU H2D/kernel/D2H stages use `cudaEventElapsedTime` |
 | **Configurations** | OpenMP: threads $\{1,2,4,8,12\}$, schedules `{static, dynamic, guided}`, tiles $\{16,32,64\}$ (75 configs at $N \le 1024$, 23 focused above); CUDA: `{naive, tiled}`, blocks $\{8\times8, 16\times16, 32\times32\}$ |
 
 # 3. Parallel Design and Implementation
