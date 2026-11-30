@@ -12,11 +12,10 @@ linkcolor: NavyBlue
 urlcolor: NavyBlue
 header-includes: |
   \usepackage{booktabs}
-  \usepackage{float}
-  \let\origfigure\figure
-  \let\endorigfigure\endfigure
-  \renewenvironment{figure}[1][2]{\expandafter\origfigure\expandafter[H]}{\endorigfigure}
   \setlength{\parskip}{4pt}
+  \makeatletter
+  \def\fps@figure{htbp}
+  \makeatother
 ---
 
 \newpage
