@@ -1,9 +1,12 @@
 # Dense Matrix Multiplication: A Performance Comparison of OpenMP (CPU) vs CUDA (GPU)
 
+**Live Interactive Showcase:** **[https://pdc-matmul-showcase.vercel.app](https://pdc-matmul-showcase.vercel.app)**  
 **Course:** Parallel & Distributed Computing · **Course Teacher:** Sir Zulfiqar Ali  
 **Group Members:** Muhammad Saim (`23K-0708`) · Ali Sharjeel (`23K-0904`) · Mishaal Fahim (`23K-0923`)
 
 **Goal:** multiply the same two large square matrices ($C = A \times B$, $2N^3$ FLOPs) using **sequential C++**, **OpenMP (CPU shared-memory)**, and **CUDA (GPU SIMT)**. Verify strict element-wise agreement against the sequential baseline across standard, edge, and numerical-stress workloads, then quantify execution time, speedup, parallel efficiency, throughput (GFLOPS), and CPU–GPU crossover behavior.
+
+> Explore the live presentation site at **[pdc-matmul-showcase.vercel.app](https://pdc-matmul-showcase.vercel.app)** for the interactive matrix-size inspector, animated CPU/GPU memory & `__syncthreads()` simulator, real-ratio speed race, interactive scaling/efficiency charts, and one-click PDF downloads.
 
 ## Project Deliverables
 
