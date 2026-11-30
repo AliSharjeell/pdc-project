@@ -58,6 +58,7 @@ When Sir Zulfiqar Ali asks *"Explain your project in brief"*, say this:
 
 **Q4. How does OpenMP divide the work across CPU threads in your code?**  
 **Simple Answer:** We use `#pragma omp parallel for schedule(runtime) num_threads(threads)` in `src/cpu/openmp.cpp`:
+
 - In `rows`, each thread gets complete rows of output `C`.
 - In `collapsed`, `collapse(2)` merges the `row` and `col` loops into one big pool of $N^2$ elements distributed across threads.
 - In `tiled`, `collapse(2)` distributes `(tile_row, tile_col)` output squares across threads.
@@ -67,6 +68,7 @@ When Sir Zulfiqar Ali asks *"Explain your project in brief"*, say this:
 
 **Q6. What is the difference between `static`, `dynamic`, and `guided` schedules in OpenMP?**  
 **Simple Answer:**
+
 - **`static`:** Splits loop iterations into equal fixed pieces up front before starting. Lowest overhead, best when every iteration does equal work.
 - **`dynamic`:** Keeps a shared work queue; whenever a thread finishes a chunk, it grabs the next one. Great for uneven workloads, slightly more overhead.
 - **`guided`:** Like dynamic, but starts with big chunks and shrinks them gradually toward the end.
@@ -90,17 +92,20 @@ When Sir Zulfiqar Ali asks *"Explain your project in brief"*, say this:
 
 **Q11. What is the difference between your Naive CUDA kernel and Shared-Memory Tiled CUDA kernel?**  
 **Simple Answer:**
+
 - **Naive kernel:** Each thread computes one output cell `C[row, col]` by reading all $N$ values of row `A` and column `B` directly from slow GPU global memory (VRAM).
 - **Tiled kernel:** A whole $B \times B$ block cooperates to load one $B \times B$ tile of `A` and one $B \times B$ tile of `B` into ultra-fast on-chip **`__shared__` memory** (SRAM inside the SM). Each loaded value is then reused $B$ times by all threads in the block, cutting global memory traffic by roughly $B\times$.
 
 **Q12. Why does the CUDA tiled kernel need TWO `__syncthreads()` barriers, and why can't out-of-bounds threads `return` early?**  
 **Simple Answer:**
+
 - **Barrier 1 (after loading tiles):** Makes sure every thread in the block has finished loading `tile_a` and `tile_b` before any thread starts multiplying them (prevents reading uninitialized garbage).
 - **Barrier 2 (after multiplying):** Makes sure every thread has finished reading the current tiles before fast warps loop around and overwrite `tile_a`/`tile_b` with the next tile.
 - **No early `return`:** CUDA requires **all** threads in a block to hit `__syncthreads()`, or the block can deadlock. So out-of-bounds edge threads stay in the loop, load `0.0f` (zero padding), hit both barriers, and simply skip the final write to `C`.
 
 **Q13. Why did `16x16` blocks beat both `8x8` and `32x32` at $N = 4096$?**  
 **Simple Answer:**
+
 - **`8x8` (64 threads, 512 B shared mem):** Too small — less data reuse per tile and hits max-blocks-per-SM limits before filling the GPU with enough warps (626 ms tiled / 1,202 ms naive).
 - **`32x32` (1,024 threads, 8 KiB shared mem):** Hits the hardware max threads per block, limiting how many blocks can share an SM at once and increasing barrier wait time (672 ms tiled).
 - **`16x16` (256 threads = 8 warps, 2 KiB shared mem):** The sweet spot on RTX 3060 — high SM occupancy plus strong shared-memory reuse (**431 ms kernel, 318.8 GFLOPS, 1,159.5x speedup**).
@@ -123,11 +128,13 @@ When Sir Zulfiqar Ali asks *"Explain your project in brief"*, say this:
 
 **Q18. Why did sequential $N = 2051$ run 17% FASTER than $N = 2048$ even though $2051$ is bigger — and why was CUDA `tiled` slower at $N = 2051$?**  
 **Simple Answer:** Two cool real-hardware effects:
+
 - **CPU (sequential):** $2048 \times 4\text{ bytes} = 8192\text{ bytes}$ is an exact power of two, so consecutive rows of `B` map to the **same CPU cache sets** and constantly evict each other (conflict misses). Odd size `2051` breaks this aliasing and runs 17% faster (47.85 s vs 57.61 s)!
 - **GPU (CUDA tiled):** $2051 / 16 = 128.19$ creates mostly empty edge blocks that still pay for bounds checks and both `__syncthreads()` barriers, making tiled 1.53x slower than naive at `2051`.
 
 **Q19. How did you verify correctness, why is `max_abs_error = 0.0`, and which timer did you use?**  
 **Simple Answer:**
+
 - **Correctness:** Every single output element is compared against sequential using `|err| <= 0.001 + 0.001*|ref|` (rejecting `NaN`/`Inf`), plus 25,601+ unit checks against an independent `double` oracle. We got **exact `0.0` error** across all 510 rows because we compiled CPU with `/fp:strict` and used explicit `__fmul_rn` + `__fadd_rn` (no FMA contraction) on GPU, so both execute the exact same IEEE-754 rounding in the exact same order.
 - **Timers:** Standalone CPU timing (`src/cpu/timing.cpp`) uses **`omp_get_wtime()`** as planned in the proposal; the unified multi-backend runner (`benchmarks/runner.cpp`) uses C++17 **`std::chrono::steady_clock`** so sequential, OpenMP, and CUDA total wall times share one monotonic clock; GPU H2D/kernel/D2H intervals use **`cudaEventElapsedTime`**. One untimed warm-up excludes thread-pool and CUDA context startup costs.
 
@@ -161,11 +168,13 @@ Never run sequential $N = 4096$ live during viva (it takes ~8 minutes). Use $N =
 ```sh
 sh build-cpu.sh && ./build/cpu-check
 sh benchmarks/build.sh && ./build/shared-check
-./build/benchmark --sizes=256,512 --repeats=3 --cpu=focused --label=viva-demo --csv=results/demo.csv
+./build/benchmark --sizes=256,512 --repeats=3 \
+    --cpu=focused --label=viva-demo --csv=results/demo.csv
 ```
 
 **Windows PowerShell (RTX 3060 — CPU + CUDA):**
 ```powershell
 .\build\cuda-check.exe --quick
-.\build\benchmark-cuda.exe --sizes=256,512,1024 --repeats=3 --cpu=focused --cuda --label=viva-demo --csv=results\demo.csv
+.\build\benchmark-cuda.exe --sizes=256,512,1024 --repeats=3 `
+    --cpu=focused --cuda --label=viva-demo --csv=results\demo.csv
 ```
