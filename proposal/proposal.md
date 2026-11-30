@@ -1,7 +1,6 @@
 ---
-documentclass: extarticle
 geometry: "margin=0.5in"
-fontsize: 9pt
+fontsize: 10pt
 colorlinks: true
 linkcolor: NavyBlue
 header-includes: |
@@ -16,6 +15,9 @@ header-includes: |
   \titlespacing*{\section}{0pt}{5pt}{1.5pt}
   \titleformat{\section}{\normalfont\normalsize\bfseries}{}{0pt}{}
 ---
+
+\small
+\renewcommand{\arraystretch}{0.95}
 
 \begin{center}
 {\Large\bfseries PDC Project Proposal: Parallel Dense Matrix Multiplication}\\[2pt]
