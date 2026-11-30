@@ -1,4 +1,7 @@
-# Dense Matrix Multiplication — PDC Semester Project
+# Dense Matrix Multiplication: A Performance Comparison of OpenMP (CPU) vs CUDA (GPU)
+
+**Course:** Parallel & Distributed Computing · **Course Teacher:** Sir Zulfiqar Ali  
+**Group Members:** Muhammad Saim (`23K-0708`) · Ali Sharjeel (`23K-0904`) · Mishaal Fahim (`23K-0923`)
 
 **Goal:** multiply the same two large square matrices ($C = A \times B$, $2N^3$ FLOPs) using **sequential C++**, **OpenMP (CPU shared-memory)**, and **CUDA (GPU SIMT)**. Verify strict element-wise agreement against the sequential baseline across standard, edge, and numerical-stress workloads, then quantify execution time, speedup, parallel efficiency, throughput (GFLOPS), and CPU–GPU crossover behavior.
 
@@ -6,7 +9,7 @@
 
 | Deliverable | Files | Summary |
 | :--- | :--- | :--- |
-| **1-Page Project Proposal** | [proposal/proposal.pdf](proposal/proposal.pdf) · [proposal/proposal.md](proposal/proposal.md) | Problem statement, team roles, hybrid OpenMP + CUDA model, large problem size ($N$ up to 4096), execution plan |
+| **Project Proposal** | [proposal/PDC-Project-Proposal.pdf](proposal/PDC-Project-Proposal.pdf) | Submitted PDC project proposal (title, group members & roll numbers, OpenMP + CUDA model, sizes up to 4096, timeline) |
 | **Source Code & Tests** | `include/matmul.hpp`, `src/cpu/`, `src/cuda/`, `tests/`, `benchmarks/` | Sequential C++, OpenMP (`rows`, `collapsed`, `tiled`), CUDA (`naive`, shared-memory `tiled`), 25,601+ automated checks |
 | **Final Report & Figures** | [report/report.pdf](report/report.pdf) · [report/report.md](report/report.md) · `report/figures/` | Parallel design explanation, 9 figures (time, speedup, GFLOPS, thread scaling, **parallel efficiency**, schedules, tiles, CUDA blocks, GPU stages) & 5 tables |
 | **Final Benchmark Data** | [results/final/benchmark.csv](results/final/benchmark.csv) · [report/figures/summary.md](report/figures/summary.md) | 510 measured rows on Intel i5-10400 + NVIDIA RTX 3060 (12 GB), **0 failures**, `max_abs_error = 0.0` |
@@ -42,9 +45,9 @@
 
 | Person | Group Member | Owns | Status & Notes |
 | :--- | :--- | :--- | :--- |
-| **A** | **Ali Sharjeel (23K-0904)** | `src/cpu/`, `tests/cpu/`, `docs/person-a/` | **Complete:** sequential `ijk`, OpenMP `rows`/`collapsed`/`tiled`, schedules & thread sweeps, 4,525 CPU checks ([notes](docs/person-a/README.md)) |
-| **B** | **Muhammad Saim** | `src/cuda/`, `docs/person-b/` | **Complete:** CUDA `naive` & shared-memory `tiled` kernels (blocks 8/16/32), separate H2D/kernel/D2H timing, 1,512 GPU checks ([notes](docs/person-b/README.md)) |
-| **C** | **Mishaal Fahim** | `benchmarks/`, `tests/shared/`, `results/`, `report/` | **Complete:** shared seeded inputs/verifier (19,564 checks), unified runner, final CSV, 9 figures, final report ([notes](docs/person-c/README.md)) |
+| **A** | **Ali Sharjeel (`23K-0904`)** | `src/cpu/`, `tests/cpu/`, `docs/person-a/` | **Complete:** sequential `ijk`, OpenMP `rows`/`collapsed`/`tiled`, schedules & thread sweeps, 4,525 CPU checks ([notes](docs/person-a/README.md)) |
+| **B** | **Muhammad Saim (`23K-0708`)** | `src/cuda/`, `docs/person-b/` | **Complete:** CUDA `naive` & shared-memory `tiled` kernels (blocks 8/16/32), separate H2D/kernel/D2H timing, 1,512 GPU checks ([notes](docs/person-b/README.md)) |
+| **C** | **Mishaal Fahim (`23K-0923`)** | `benchmarks/`, `tests/shared/`, `results/`, `report/` | **Complete:** shared seeded inputs/verifier (19,564 checks), unified runner, final CSV, 9 figures, final report ([notes](docs/person-c/README.md)) |
 
 ## 3. Build, Verify & Reproduce
 
